@@ -6,74 +6,90 @@
 ![iOS](https://img.shields.io/badge/iOS-000000?style=for-the-badge&logo=ios&logoColor=white)
 ![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg?style=for-the-badge)
 
-Mobo Project is a mobile companion for Odoo Project and Timesheets. Built with Flutter, it connects directly to your own Odoo server so teams can manage projects and tasks, track time with a live timer, and log hours from anywhere, all from a fast, native-feeling mobile interface.
+Mobo Project is a professional mobile companion for Odoo Project and Timesheets, designed to seamlessly integrate with Odoo and empower teams to plan work and track time with efficiency and precision. Built with Flutter, it offers a high-performance, intuitive interface for managing projects and tasks, running timers, and logging hours directly from your mobile device.
 
 ## Key Features
 
 ### Dashboard
-- **At-a-glance overview**: Hours logged today and this week, plus a live view of your running timer.
-- **Quick actions**: Start a timer or log hours manually straight from the home screen.
+- **At-a-Glance Overview**: Total projects, open tasks, time logged today, and hours this week in live-updating cards.
+- **Weekly Goal**: Track your logged hours against a 40-hour weekly target.
+- **Weekly Performance**: A day-by-day chart of the hours you have logged.
+- **Quick Actions**: Start a timer, log hours, or jump to your tasks straight from the home screen.
+- **Running Timer**: See the timer you are currently tracking, with pause and stop controls.
 
 ### Project Management
-- **Projects**: Browse, search, create, edit, and filter projects with list and kanban views.
-- **Project Dashboard**: Overall progress and task breakdown by stage for each project.
+- **Projects**: Browse, search by project name or customer, filter, create, and edit projects.
+- **Kanban Board**: Visualize each project's tasks by stage and drag cards between stages.
+- **Project Dashboard**: Overall progress and a task breakdown by stage for each project.
 - **Milestones**: Track and manage milestones within a project.
-- **Stages**: Move projects through your Odoo stages.
 
 ### Task Management
-- **Task Views**: List, kanban (drag and drop between stages), and a dedicated *My Tasks* view.
+- **Flexible Views**: Switch between list and kanban views, and between *My Tasks*, *All Tasks*, and *Sub Tasks*.
 - **Full Task Editing**: Update the title, project, assignees, tags, deadline, priority, and details.
 - **Attachments**: Attach files or photos to tasks.
+- **Start Timer from a Task**: Begin tracking time on any task with a single tap.
 - **Smart Filtering & Grouping**: Filter, search, and group tasks to find what matters quickly.
 
 ### Timesheets & Time Tracking
-- **Live Timer**: Start, pause, resume, and stop a timer against any project or task.
-- **Manual Entries & Quick Log**: Log hours you worked earlier with a streamlined entry form.
+- **Timer Recording**: Start, pause, resume, and stop a timer against any project or task.
+- **Manual Recording**: Log hours you worked earlier with a streamlined entry form.
+- **Timesheet History**: Search and filter your entries, with pagination for large datasets.
 - **Summaries & Reports**: Review timesheet summaries and reports across periods.
 - **Offline Timesheets**: Entries recorded without a connection are saved on the device and synced when you are back online.
 - **GPS Location (optional)**: Capture where work was logged, with explicit permission.
 
 ### Security & User Experience
-- **Biometric Authentication**: Fingerprint or Face ID unlock.
-- **App Lock**: An in-app lock screen to protect your data.
-- **2-Factor Authentication (2FA)**: Support for Odoo's time-based one-time password (TOTP) login.
+- **Biometric Authentication**: Secure and fast login using Fingerprint or Face ID.
+- **2-Factor Authentication (2FA)**: Support for Time-based One-Time Password (TOTP) for enhanced security.
+- **App Lock**: An additional in-app lock screen to safeguard your data.
 - **Secure Credential Storage**: Sessions are kept in the platform's secure storage.
-- **Multi-Account & Multi-Company**: Switch between Odoo accounts, databases, and companies.
+- **User Access Control**: Permission-based access governed by Odoo's user group settings.
+- **Switch Account**: Quickly swap between multiple Odoo accounts and databases.
+- **Multi-Company Support**: Easily switch between different company profiles.
 - **Voice Search & Dictation**: Search and dictate text hands-free.
-- **Dark Mode**: A fully themed dark interface.
-- **Reset Password**: Request a password reset from the login screen.
-- **Odoo Access Rules**: What you can see and edit follows your Odoo user permissions.
+- **Password Reset**: Request a password reset from the login screen.
+- **Dark Mode**: Fully optimized dark theme for comfortable usage.
 
 ## Screenshots
 
 <div>
-  <img src="assets/git/1.png" width="200" height="500" style="margin:8px;" />
+  <img src="assets/readme/1.png" width="200" height="500" style="margin:8px;" />
+  <img src="assets/readme/2.png" width="200" height="500" style="margin:8px;" />
+  <img src="assets/readme/3.png" width="200" height="500" style="margin:8px;" />
+  <img src="assets/readme/4.png" width="200" height="500" style="margin:8px;" />
+  <img src="assets/readme/5.png" width="200" height="500" style="margin:8px;" />
+  <img src="assets/readme/6.png" width="200" height="500" style="margin:8px;" />
+  <img src="assets/readme/7.png" width="200" height="500" style="margin:8px;" />
 </div>
 
 ## Technology Stack
 
+Mobo Project is built using modern technologies to ensure reliability and performance:
+
 - **Frontend**: Flutter (Dart)
 - **State Management**: Provider
-- **Backend Integration**: Odoo RPC (`odoo_rpc`)
-- **Local Storage**: Hive (offline cache), Shared Preferences, and Flutter Secure Storage
-- **Authentication**: Odoo session management and Local Auth (biometrics)
+- **Local Storage**: Hive (offline cache), Shared Preferences & Flutter Secure Storage
+- **Backend Integration**: Odoo RPC
+- **Authentication**: Local Auth (Biometrics) & Odoo Session Management
 - **UI Toolkit**: Google Fonts, HugeIcons, Lottie, Shimmer, Skeletonizer, Snake Navigation Bar, Drag and Drop Lists
-- **Device Features**: Geolocator, Speech to Text, Image Picker, Video Player
+- **Device Features**: Geolocator, Speech to Text, Image Picker
 
-## Requirements
+## Supported Odoo Versions
 
-### Odoo Server
-- **Odoo 17 or later** is recommended. The app detects the server version at runtime and adapts to field differences between Odoo 16 and earlier, 17, and 18+.
+- Designed for **Odoo 17 and later**. The app detects the server version at runtime and adapts to field differences between Odoo 16 and earlier, 17, and 18+.
 - The following Odoo apps must be installed on your server. The app checks for them at sign-in and tells you if one is missing:
   - **Project** (`project`)
   - **Timesheets** (`hr_timesheet`)
 
-### Development
-- Flutter SDK (latest stable) with Dart SDK `^3.9.2`
+## Getting Started
+
+### Prerequisites
+- Flutter SDK (Latest Stable, Dart SDK ^3.9.2)
+- Odoo Instance (v17 or higher recommended) with the Project and Timesheets apps installed
 - Android Studio or VS Code
 - Xcode (for iOS builds, macOS only)
 
-## Getting Started
+### Installation
 
 1. **Clone the repository**
    ```bash
@@ -104,11 +120,13 @@ storeFile=<path to your keystore .jks>
 
 ## Usage
 
-1. **Open the app** on your device.
-2. **Enter your Odoo server URL.**
-3. **Select a database** for your company.
-4. **Sign in** with your Odoo credentials (and your 2FA code if enabled).
-5. **Start working**: manage projects and tasks, run the timer, and log your hours.
+To get started with Mobo Project:
+
+1. **Open the App**: Launch Mobo Project on your mobile device.
+2. **Setup Server**: Enter your Odoo server URL.
+3. **Select Database**: Choose the appropriate database for your company.
+4. **Login**: Enter your Odoo credentials (including 2FA if enabled).
+5. **Start Working**: Manage your projects and tasks, run the timer, and log your hours.
 
 ## Contributing
 
@@ -129,6 +147,10 @@ Please read our [Code of Conduct](CODE_OF_CONDUCT.md) before participating.
 
 ## License
 
-This project is licensed under the Apache License 2.0. See the [LICENSE](LICENSE) file for the full text.
+This project is primarily licensed under the Apache License 2.0.
+It also includes third-party components licensed under:
+- MIT License
+- BSD License
+- Mozilla Public License 2.0 (MPL-2.0), used only by Linux desktop plugins
 
-It depends on third-party packages released under permissive licenses (MIT, BSD, Apache 2.0), plus a small number of MPL-2.0 packages used only by Linux desktop plugins. See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for details.
+See the [LICENSE](LICENSE) file for the main license and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for details on included dependencies and their respective licenses.
