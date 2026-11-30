@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Mobo Project</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>mobo_project</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+
+	<!-- Camera: attachment photo/video capture (attachment_widget.dart), profile photo (profile_screen/profile_detail_screen) -->
+	<key>NSCameraUsageDescription</key>
+	<string>Mobo Project uses your camera to capture photos and videos for task attachments and your profile picture.</string>
+
+	<!-- Photo library: choosing existing photos for attachments and profile picture -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Mobo Project accesses your photo library so you can attach photos to tasks and set your profile picture.</string>
+
+	<!-- Microphone: video attachment audio (attachment_widget.dart) and voice dictation/search (voice_dictation_widget.dart, voice_search_service.dart) -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Mobo Project uses your microphone to record video attachments and to let you dictate notes and search by voice.</string>
+
+	<!-- Speech recognition: voice dictation for task/timesheet notes and voice search -->
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Mobo Project uses speech recognition to convert your voice into text for notes and search.</string>
+
+	<!-- Face ID: app lock / biometric sign-in (biometric_service.dart) -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>Mobo Project uses Face ID to securely unlock the app and protect your account.</string>
+
+	<!-- Location: GPS-based timesheet check-in (gps_tracking_service.dart) -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Mobo Project uses your location to record where time entries are logged from.</string>
+	<key>NSLocationUsageDescription</key>
+	<string>Mobo Project uses your location to record where time entries are logged from.</string>
+
+	<!-- The app connects to self-hosted Odoo servers, which are frequently reached over
+	     plain HTTP (internal networks, dev/test instances, VPN-only IPs). Without this,
+	     iOS silently blocks every request to a non-HTTPS server the user enters on the
+	     server-setup / add-account / switch-account screens. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+</dict>
+</plist>
