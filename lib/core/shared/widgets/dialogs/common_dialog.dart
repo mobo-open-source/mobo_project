@@ -4,16 +4,24 @@ import 'package:hugeicons/hugeicons.dart';
 /// Common, theme-aware popup dialog used across the app
 /// Supports: title, description, optional input field, 1-2 action buttons, and optional leading icon.
 class CommonDialog extends StatelessWidget {
+  /// Dialog heading.
   final String title;
+  /// Optional description under the title.
   final String? message;
+  /// Optional HugeIcons icon data shown in the header.
   final List<List<dynamic>>? icon;
+  /// When true a text field bound to [controller] is shown.
   final bool showInput;
   final String? inputHint;
   final TextEditingController? controller;
+  /// Label of the main (filled) action button.
   final String primaryLabel;
+  /// Called when the primary button is tapped.
   final VoidCallback onPrimary;
+  /// Label of the secondary button; the secondary button is only shown when this is set.
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
+  /// Tints the header icon red instead of the brand colour to signal a destructive action.
   final bool destructivePrimary;
   // When true, renders the icon at the top center with centered title/message
   // to match the app's confirmation/discard dialog design.
@@ -213,6 +221,7 @@ class CommonDialog extends StatelessWidget {
   }
 
   /// Helpers
+  /// Shows a confirmation dialog. Resolves to `true` on confirm and `false` on cancel.
   static Future<bool?> confirm(
     BuildContext context, {
     required String title,
@@ -237,6 +246,7 @@ class CommonDialog extends StatelessWidget {
     );
   }
 
+  /// Shows a dialog with a text field. Resolves to the trimmed text on confirm, or null on cancel.
   static Future<String?> prompt(
     BuildContext context, {
     required String title,

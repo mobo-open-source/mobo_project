@@ -7,6 +7,11 @@ import 'connectivity_service.dart';
 /// Centralized error manager that analyzes errors and returns appropriate error info
 class ErrorManager {
   /// Analyze an error and return structured error information
+  ///
+  /// Classifies [error] by checking, in order: missing Odoo module or model,
+  /// no internet, server unreachable, authentication failure, access denied.
+  /// Anything else becomes a generic server error whose message comes from
+  /// `OdooErrorMapper`.
   static ErrorInfo analyzeError(Object error) {
     final errorString = error.toString();
 
@@ -235,14 +240,22 @@ class ErrorManager {
   }
 }
 
-/// Structured error information
+/// Structured, display-ready description of an error, as produced by
+/// [ErrorManager.analyzeError].
 class ErrorInfo {
+  /// Category of the error; drives how the UI presents it.
   final ErrorType type;
+  /// Short heading for the error.
   final String title;
+  /// User-facing explanation of what went wrong.
   final String message;
+  /// Icon shown alongside the error.
   final IconData icon;
+  /// Accent colour for the error presentation.
   final Color color;
+  /// Display name of the missing Odoo app; only set for [ErrorType.moduleNotInstalled].
   final String? moduleName;
+  /// Technical name of the missing Odoo model, when it could be determined.
   final String? modelName;
 
   const ErrorInfo({
@@ -256,7 +269,7 @@ class ErrorInfo {
   });
 }
 
-/// Error types
+/// Categories of errors that [ErrorInfo] can describe.
 enum ErrorType {
   moduleNotInstalled,
   network,

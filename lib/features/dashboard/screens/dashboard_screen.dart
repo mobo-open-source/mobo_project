@@ -32,6 +32,8 @@ import 'package:mobo_project/features/project/screens/project_task_detail_screen
 import 'package:mobo_project/features/timesheet/screens/timesheet_detail_screen.dart';
 import 'package:mobo_project/features/timesheet/widgets/timer_stop_dialog.dart';
 
+/// Home dashboard: welcome header, the running timer, quick-start actions, weekly hours chart and goal,
+/// assigned tasks and today's timesheet entries. Shows a skeleton until the first full load completes.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -39,6 +41,8 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
+/// State for [DashboardScreen]; loads task, timesheet, project and profile data, refreshes on
+/// back-navigation, and hosts the start-timer project/task picker sheet.
 class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
   // State for the Start Timer project/task picker sheet
   int? _selectedProjectId;
@@ -1074,17 +1078,18 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Column(
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        // A short card (small screen, large text) has no
+                        // room for a two-line caption under a two-line
+                        // label.
+                        final roomy = constraints.maxHeight >= 120;
+                        return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -1099,52 +1104,56 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
                               maxLines: 1,
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              label,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: isDark
-                                    ? Colors.grey[300]
-                                    : Colors.grey[700],
+                            Flexible(
+                              child: Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: isDark
+                                      ? Colors.grey[300]
+                                      : Colors.grey[700],
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
                               ),
-                              overflow: TextOverflow.ellipsis,
-                              maxLines: 2,
                             ),
                             const SizedBox(height: 6),
-                            Text(
-                              subtitle,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: isDark
-                                    ? Colors.grey[400]
-                                    : Colors.grey[600],
+                            Flexible(
+                              child: Text(
+                                subtitle,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: isDark
+                                      ? Colors.grey[400]
+                                      : Colors.grey[600],
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: roomy ? 2 : 1,
                               ),
-                              overflow: TextOverflow.ellipsis,
-                              maxLines: 2,
                             ),
                             // Item 1: trailing breathing space below the
                             // subtext so the card never feels cramped at the
                             // bottom.
-                            const SizedBox(height: 4),
+                            if (roomy) const SizedBox(height: 4),
                           ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? color.withValues(alpha: 0.15)
-                              : color.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: HugeIcon(
-                          icon: icon,
-                          color: isDark ? color.withValues(alpha: 0.9) : color,
-                          size: 20,
-                        ),
-                      ),
-                    ],
+                        );
+                      },
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? color.withValues(alpha: 0.15)
+                          : color.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: HugeIcon(
+                      icon: icon,
+                      color: isDark ? color.withValues(alpha: 0.9) : color,
+                      size: 20,
+                    ),
                   ),
                 ],
               ),
@@ -2134,6 +2143,7 @@ class _DashboardScreenState extends State<DashboardScreen> with RouteAware {
 
 // ── Reusable tile for the Start Timer project/task picker ────────────────────
 
+/// Tappable project or task row in the dashboard's start-timer picker sheet.
 class _DashTimerTile extends StatelessWidget {
   final IconData icon;
   final String title;

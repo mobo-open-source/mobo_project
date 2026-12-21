@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+/// Requests runtime permissions (microphone, camera) and explains how to
+/// recover when the user has permanently denied them.
 class RuntimePermissionService {
+  /// Ensures the microphone permission is granted; used by voice search.
+  ///
+  /// Returns `true` if granted, prompting the user if not yet decided. If it was
+  /// permanently denied and [showRationale] is set, shows a dialog offering to
+  /// open the app settings and returns `false`.
   static Future<bool> requestMicrophonePermission(
     BuildContext context, {
     bool showRationale = true,
@@ -31,6 +38,9 @@ class RuntimePermissionService {
     return false;
   }
 
+  /// Ensures the camera permission is granted; used by barcode scanning.
+  ///
+  /// Behaves like [requestMicrophonePermission] for the camera.
   static Future<bool> requestCameraPermission(
     BuildContext context, {
     bool showRationale = true,

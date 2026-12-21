@@ -7,6 +7,9 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../../core/config/app_colors.dart';
 import '../../../core/shared/widgets/forms/mobo_dropdown_option_tile.dart';
 
+/// Shared page scaffold for the login screens: brand background, [title] and
+/// [subtitle] header, an optional [backButton], and the form [child], themed
+/// with the login input style.
 class LoginLayout extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -219,6 +222,8 @@ class LoginLayout extends StatelessWidget {
 }
 
 // Common text field builder for login screens
+/// Text form field styled for the login screens. [hasError] draws the error
+/// state; the remaining parameters are passed to the underlying form field.
 class LoginTextField extends StatelessWidget {
   final TextEditingController controller;
   final String hint;
@@ -317,6 +322,8 @@ class LoginTextField extends StatelessWidget {
 }
 
 // Common dropdown field builder for login screens
+/// Dropdown form field styled for the login screens (used to pick a database).
+/// [hasError] draws the error state.
 class LoginDropdownField extends StatefulWidget {
   final String hint;
   final String? value;
@@ -606,6 +613,8 @@ class _LoginDropdownFieldState extends State<LoginDropdownField> {
 }
 
 // Common error display widget
+/// Animated error line shown under the login form; renders nothing when [error]
+/// is null.
 class LoginErrorDisplay extends StatelessWidget {
   final String? error;
 
@@ -650,6 +659,9 @@ class LoginErrorDisplay extends StatelessWidget {
 }
 
 // URL text field with integrated protocol dropdown
+/// Server URL field with an integrated protocol (`http://` / `https://`)
+/// selector. If the user types or pastes a full URL with a scheme, the scheme is
+/// moved into the selector.
 class LoginUrlTextField extends StatefulWidget {
   final TextEditingController controller;
   final String hint;
@@ -933,6 +945,8 @@ class _LoginUrlTextFieldState extends State<LoginUrlTextField> {
   }
 }
 
+/// Full-width primary action button for the login screens. While [isLoading] it
+/// is disabled and shows [loadingWidget] if provided.
 class LoginButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;

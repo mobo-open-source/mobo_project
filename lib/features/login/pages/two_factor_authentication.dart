@@ -8,14 +8,23 @@ import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:mobo_project/app/app_entry.dart';
 import 'package:mobo_project/core/routing/page_transition.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/services/device_user_agent.dart';
+import '../../../core/services/network_service.dart';
+import '../../../core/services/secure_storage_service.dart';
 import '../../../core/services/odoo_session_manager.dart';
+import '../services/odoo_server_database.dart';
 
 /// Uses an [InAppWebView] to process the Odoo TOTP flow if necessary.
 class TotpPage extends StatefulWidget {
+  /// Odoo server URL.
   final String serverUrl;
+  /// Odoo database to log in to.
   final String database;
+  /// Login of the user signing in.
   final String username;
+  /// Password of the user signing in.
   final String password;
+  /// URL scheme (`https://` or `http://`) used for the server.
   final String protocol;
 
   const TotpPage({
@@ -89,9 +98,9 @@ class _TotpPageState extends State<TotpPage> {
                       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                       "(KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
                   useHybridComposition: true,
-                  allowContentAccess: true,
-                  allowFileAccess: true,
-                  mixedContentMode: MixedContentMode.MIXED_CONTENT_ALWAYS_ALLOW,
+                  allowContentAccess: false,
+                  allowFileAccess: false,
+                  mixedContentMode: MixedContentMode.MIXED_CONTENT_NEVER_ALLOW,
                   forceDark: ForceDark.AUTO,
                   disableDefaultErrorPage: true,
                 ),
@@ -100,8 +109,13 @@ class _TotpPageState extends State<TotpPage> {
                 },
                 onReceivedServerTrustAuthRequest:
                     (controller, challenge) async {
+                      // Reject invalid certificates unless the user has
+                      // explicitly opted in to self-signed certificates.
+                      final allow = await NetworkService.isSslBypassEnabled();
                       return ServerTrustAuthResponse(
-                        action: ServerTrustAuthResponseAction.PROCEED,
+                        action: allow
+                            ? ServerTrustAuthResponseAction.PROCEED
+                            : ServerTrustAuthResponseAction.CANCEL,
                       );
                     },
                 shouldOverrideUrlLoading: (controller, navigationAction) async {
@@ -445,9 +459,32 @@ class _TotpPageState extends State<TotpPage> {
       if (sessionCookie.value.isNotEmpty) {
         sessionId = sessionCookie.value;
 
+        // Empty when the server picks its own database; the session names it.
+        var database = widget.database;
+        if (database.isEmpty) database = '${sessionInfo?['db'] ?? ''}';
+        if (database.isEmpty) {
+          final client = DeviceUserAgentClient();
+          try {
+            database =
+                await OdooServerDatabase.databaseOfSession(
+                  serverUrl: widget.serverUrl,
+                  sessionId: sessionCookie.value,
+                  client: client,
+                ) ??
+                '';
+          } finally {
+            client.close();
+          }
+          // Without it the account cannot be saved; reported below like any
+          // other failed sign-in.
+          if (database.isEmpty) {
+            throw Exception('The server did not report its database.');
+          }
+        }
+
         final success = await OdooSessionManager.loginAndSaveSession(
           serverUrl: widget.serverUrl,
-          database: widget.database,
+          database: database,
           userLogin: widget.username.trim(),
           password: widget.password.trim(),
           sessionId: sessionId,
@@ -458,7 +495,7 @@ class _TotpPageState extends State<TotpPage> {
           await _saveUrlHistory(
             protocol: widget.protocol,
             url: widget.serverUrl,
-            database: widget.database,
+            database: database,
             username: widget.username.trim(),
           );
 
@@ -466,10 +503,11 @@ class _TotpPageState extends State<TotpPage> {
 
           final prefs = await SharedPreferences.getInstance();
           await prefs.remove('logoutAction');
-          await prefs.setString('sessionId', sessionId!);
+          await SecureStorageService.instance.writeSessionId(sessionId!);
+          await prefs.remove('sessionId');
           await prefs.setString('username', widget.username);
           await prefs.setString('url', widget.serverUrl);
-          await prefs.setString('database', widget.database);
+          await prefs.setString('database', database);
           await prefs.setBool('logoutAction', false);
           await prefs.setBool('isLoggedIn', true);
           await prefs.setInt(

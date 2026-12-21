@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../config/app_colors.dart';
 
+/// Shows a non-dismissible 'Module Missing' dialog. Uses [message] if given, otherwise a default text
+/// saying the Odoo Project module is not installed and the administrator should enable it.
 void showModuleMissingDialog(BuildContext context, {String? message}) {
   showDialog(
     context: context,

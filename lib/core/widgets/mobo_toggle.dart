@@ -5,7 +5,9 @@ import '../utils/color_constants.dart';
 /// OFF state: thumb is on the left, white fill with a red/pink border ring.
 /// ON  state: thumb is on the right, solid white fill.
 class MoboToggle extends StatelessWidget {
+  /// Whether the switch is on.
   final bool value;
+  /// Called with the new value on tap. A null callback shows the switch dimmed and disabled.
   final ValueChanged<bool>? onChanged;
 
   const MoboToggle({super.key, required this.value, required this.onChanged});

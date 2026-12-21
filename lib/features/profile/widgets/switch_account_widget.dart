@@ -15,6 +15,7 @@ import '../../login/pages/credentials_screen.dart';
 import '../../account/screens/switch_account_screen.dart';
 import '../../../core/routing/page_transition.dart';
 
+/// Expandable "Switch Accounts" tile listing the other stored accounts, to switch to one or open the add-account flow.
 class SwitchAccountWidget extends StatelessWidget {
   const SwitchAccountWidget({super.key});
 

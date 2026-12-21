@@ -7,8 +7,12 @@ import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 import '../../../core/services/reset_password_service.dart';
 
+/// Screen where the user enters an email address to receive a password reset
+/// email from the Odoo server given by [url] and [database].
 class ResetPasswordScreen extends StatefulWidget {
+  /// Odoo server URL the reset request is sent to.
   final String url;
+  /// Odoo database the reset request is for.
   final String database;
 
   const ResetPasswordScreen({

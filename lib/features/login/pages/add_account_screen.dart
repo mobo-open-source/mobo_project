@@ -18,6 +18,9 @@ import '../providers/login_provider.dart';
 import '../../../app/app_entry.dart';
 import '../../../core/routing/page_transition.dart';
 
+/// Two-step screen for adding another Odoo account: server and database first,
+/// then credentials (with a TOTP page if two-factor is required). On success the
+/// account is stored and the app switches to it.
 class AddAccountScreen extends StatefulWidget {
   const AddAccountScreen({super.key});
 

@@ -16,10 +16,13 @@ import 'package:mobo_project/core/widgets/mobo_date_picker.dart';
 class MoboDateField extends StatelessWidget {
   final String label;
   final bool isRequired;
+  /// Selected date, or null when empty.
   final DateTime? value;
+  /// Called with the picked date (or null when cleared).
   final ValueChanged<DateTime?> onChanged;
   final String hintText;
   final bool isDark;
+  /// Shows a clear button when a value is set.
   final bool clearable;
 
   const MoboDateField({

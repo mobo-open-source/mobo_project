@@ -12,16 +12,22 @@ import '../model/project_model.dart';
 import '../model/milestone_model.dart';
 import '../widgets/exctract_error.dart';
 
+/// State holder for the project list: fetches `project.project` records from Odoo
+/// (paged, searchable, filterable, groupable), caches them in Hive for offline use,
+/// and exposes create/update/milestone helpers used by the project screens.
 class ProjectProvider with ChangeNotifier {
   List<ProjectModel> _projects = [];
   List<Map<String, dynamic>> _projectStages = [];
   bool _isLoading = false;
   String? _errorMessage;
 
+  /// Projects of the current page, as loaded by [fetchProjects].
   List<ProjectModel> get projects => _projects;
 
+  /// Project stages loaded alongside the projects (and cached for offline use).
   List<Map<String, dynamic>> get projectStages => _projectStages;
 
+  /// Whether a project fetch is currently in flight.
   bool get isLoading => _isLoading;
 
   // True only during a user-initiated refresh (same-tab tap / pull-to-refresh).
@@ -33,14 +39,19 @@ class ProjectProvider with ChangeNotifier {
   // True when the last unfiltered load returned no projects: the UI then shows
   // the "no data" screen straight away instead of flashing a skeleton.
   bool _lastLoadEmpty = false;
+  /// True when the last unfiltered load returned no projects and no search or
+  /// filter is active, so the UI can show the empty state instead of a skeleton.
   bool get isKnownEmpty =>
       _lastLoadEmpty &&
       _error == null &&
       _searchQuery.isEmpty &&
       selectedFilters.isEmpty;
 
+  /// Plain-text message of the last failed create/update, if any.
   String? get errorMessage => _errorMessage;
+  /// Ids of the project tags currently selected in the filter sheet.
   Set<int> tagIds = {};
+  /// Tag records keyed by id, used to resolve names for [tagIds].
   Map<int, Map<String, dynamic>> tagMap = {};
 
   // Cache for fields that are known to cause AccessErrors (e.g., stage_id in Odoo 19)
@@ -67,9 +78,13 @@ class ProjectProvider with ChangeNotifier {
   int _unfilteredTotalCount = 0;
 
   String _searchQuery = '';
+  /// Active filter flags from the filter sheet, keyed by filter name.
   Map<String, dynamic> selectedFilters = {};
+  /// Field the list is currently grouped by, or null when ungrouped.
   String? selectedGroupBy;
+  /// Date granularity (for example day or month) when grouping by start date.
   String? selectedStartDateGroupUnit;
+  /// Date granularity (for example day or month) when grouping by end date.
   String? selectedEndDateGroupUnit;
 
   int get currentPage => _currentPage;
@@ -80,19 +95,24 @@ class ProjectProvider with ChangeNotifier {
 
   int get unfilteredTotalCount => _unfilteredTotalCount;
 
+  /// Number of projects currently loaded in [projects].
   int get displayedCount => _projects.length;
 
+  /// Expanded/collapsed state of each group header in the grouped list.
   Map<String, bool> groupExpanded = {};
 
   AppError? _error;
+  /// Structured error from the last list fetch, shown by the error/offline screens.
   AppError? get error => _error;
 
   // Offline support
   bool _isOfflineMode = false;
   StreamSubscription<bool>? _connectivitySub;
 
+  /// True when the list is served from the Hive cache because there is no connectivity.
   bool get isOfflineMode => _isOfflineMode;
 
+  /// Listens for connectivity changes and re-fetches the list when the device comes back online after being offline.
   ProjectProvider() {
     _connectivitySub = ConnectivityService.instance.onInternetChanged.listen((isOnline) {
       if (isOnline && _isOfflineMode) {
@@ -107,6 +127,7 @@ class ProjectProvider with ChangeNotifier {
     super.dispose();
   }
 
+  /// Expands or collapses the group named [groupName] in the grouped list.
   void toggleGroup(String groupName) {
     groupExpanded[groupName] = !(groupExpanded[groupName] ?? false);
     notifyListeners();
@@ -146,6 +167,12 @@ class ProjectProvider with ChangeNotifier {
     }
   }
 
+  /// Loads a page of projects from Odoo, falling back to the offline cache when needed.
+  ///
+  /// [search], [filters] and [groupBy] update the stored query state when supplied.
+  /// [forceRefresh] bypasses the in-flight guard and resets to the first page unless
+  /// [page] is given, and [showShimmer] shows the skeleton even when cached data is
+  /// already displayed. Responses from superseded or previous-account requests are discarded.
   Future<void> fetchProjects({
     bool forceRefresh = false,
     bool showShimmer = false,
@@ -734,6 +761,8 @@ class ProjectProvider with ChangeNotifier {
     }
   }
 
+  /// Fetches the total number of non-template projects regardless of search or
+  /// filters (used by the dashboard) and stores it in [unfilteredTotalCount].
   Future<int> fetchUnfilteredTotalCount() async {
     // Capture session token so stale responses from a previous account are
     // discarded (same pattern as fetchProjects).
@@ -820,6 +849,8 @@ class ProjectProvider with ChangeNotifier {
     fetchProjects(forceRefresh: true, page: _currentPage);
   }
 
+  /// Resets all project state, caches and capability probes, and discards in-flight
+  /// fetches; called when the active account changes.
   void clearProjects() {
     _lastLoadEmpty = false;
     // Bump the token so any in-flight fetch from the previous session
@@ -863,6 +894,7 @@ class ProjectProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Clears the list and reloads it from the server; called when the app returns to the foreground.
   void refreshOnResume() {
     _projects = [];
     _projectStages = [];
@@ -873,6 +905,7 @@ class ProjectProvider with ChangeNotifier {
     fetchProjects(forceRefresh: true);
   }
 
+  /// Returns the milestones of project [projectId], or an empty list on failure.
   Future<List<MilestoneModel>> fetchMilestones(int projectId) async {
     try {
       final result = await OdooSessionManager.safeCallKw({
@@ -896,6 +929,7 @@ class ProjectProvider with ChangeNotifier {
     }
   }
 
+  /// Marks a milestone as reached or not reached. Returns whether the write succeeded.
   Future<bool> updateMilestone(int milestoneId, bool isReached) async {
     try {
       await OdooSessionManager.safeCallKw({
@@ -944,6 +978,9 @@ class ProjectProvider with ChangeNotifier {
     }
   }
 
+  /// Writes [data] (Odoo field values) to project [projectId]. Stage and update-status
+  /// changes are applied optimistically and rolled back if the write fails. Returns
+  /// whether the write succeeded; on failure [errorMessage] is set.
   Future<bool> updateProject(int projectId, Map<String, dynamic> data) async {
     _errorMessage = null;
     // Optimistic update for kanban grouping fields (stage_id and
@@ -1021,6 +1058,8 @@ class ProjectProvider with ChangeNotifier {
     }
   }
 
+  /// Creates a project from [data] (Odoo field values) and reloads the list.
+  /// Returns whether it succeeded; on failure [errorMessage] is set.
   Future<bool> createProject(Map<String, dynamic> data) async {
     _errorMessage = null;
     try {
@@ -1068,6 +1107,7 @@ class ProjectProvider with ChangeNotifier {
     return mapError(e).subtitle;
   }
 
+  /// Returns active users (`id`, `name`) for the project manager picker, or an empty list on failure.
   Future<List<Map<String, dynamic>>> fetchUsers() async {
     try {
       final result = await OdooSessionManager.safeCallKw({
@@ -1089,6 +1129,7 @@ class ProjectProvider with ChangeNotifier {
     }
   }
 
+  /// Returns active individual partners (`id`, `name`) for the customer picker, or an empty list on failure.
   Future<List<Map<String, dynamic>>> fetchPartners() async {
     try {
       final result = await OdooSessionManager.safeCallKw({

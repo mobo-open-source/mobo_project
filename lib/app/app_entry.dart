@@ -12,7 +12,13 @@ import '../core/services/odoo_session_manager.dart';
 import '../core/services/biometric_context_service.dart';
 import '../core/routing/page_transition.dart';
 
+/// Decides which screen to show after launch: the app-lock screen (when biometrics
+/// are enabled), the main navigation for a valid session, the intro or server
+/// setup for logged-out users. It also checks that the `project` and
+/// `hr_timesheet` modules are installed, falling back to a previously stored
+/// account or logging out if not.
 class AppEntry extends StatefulWidget {
+  /// When true, the biometric lock is skipped (used after it has just been passed).
   final bool skipBiometric;
 
   const AppEntry({super.key, this.skipBiometric = false});

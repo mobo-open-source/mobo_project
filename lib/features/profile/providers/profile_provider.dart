@@ -6,7 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/services/connectivity_service.dart';
 import '../../../core/services/odoo_session_manager.dart';
 import '../../../core/utils/odoo_binary_util.dart';
+import '../../login/services/odoo_server_database.dart';
 
+/// Holds the signed-in user's profile (`res.users` / partner data and avatar), loads it from Odoo with a local
+/// cache, and applies profile edits. Edits made while offline are queued and pushed when connectivity returns.
 class ProfileProvider extends ChangeNotifier {
   bool _isLoading = true;
   Map<String, dynamic>? _userData;
@@ -27,8 +30,11 @@ class ProfileProvider extends ChangeNotifier {
   static const String _cacheKeyPendingPartnerUpdates =
       'user_profile_pending_partner';
 
+  /// Whether the profile is being loaded.
   bool get isLoading => _isLoading;
+  /// Raw profile record for the current user, or null before it loads.
   Map<String, dynamic>? get userData => _userData;
+  /// Decoded avatar image bytes, or null when the user has no picture.
   Uint8List? get userAvatar => _userAvatar;
 
   // Base64 text the current [_userAvatar] bytes were decoded from.
@@ -54,11 +60,17 @@ class ProfileProvider extends ChangeNotifier {
       _avatarBase64 = null;
     }
   }
+  /// Message for the last failed operation, or null.
   String? get error => _error;
+  /// Last known connectivity state; edits are queued while false.
   bool get hasInternet => _hasInternet;
+  /// Countries loaded by [loadCountries].
   List<Map<String, dynamic>> get countries => _countries;
+  /// States of the country last loaded by [loadStates].
   List<Map<String, dynamic>> get states => _states;
+  /// Whether [loadCountries] is running.
   bool get isLoadingCountries => _isLoadingCountries;
+  /// Whether [loadStates] is running.
   bool get isLoadingStates => _isLoadingStates;
 
   String? _mobileFieldName;
@@ -94,6 +106,8 @@ class ProfileProvider extends ChangeNotifier {
     return null;
   }
 
+  /// Detects which `res.partner` field holds the mobile number (`mobile_phone` or `mobile`). Returns an empty
+  /// string when the server has neither; the result is cached for the session.
   Future<String> getMobileFieldName() async {
     if (_mobileFieldName != null) return _mobileFieldName!;
 
@@ -126,9 +140,11 @@ class ProfileProvider extends ChangeNotifier {
     return _mobileFieldName!;
   }
 
+  /// Key under which the mobile number is exposed to the UI.
   String get displayMobileField => 'mobile';
 
 
+  /// Converts an Odoo value to editable text: null, `false` and blank values become an empty string.
   String normalizeForEdit(dynamic value) {
     if (value == null) return '';
     if (value is bool) return value ? 'true' : '';
@@ -219,6 +235,9 @@ class ProfileProvider extends ChangeNotifier {
     return copy;
   }
 
+  /// Writes [updates] to the user's `res.partner` record and refreshes the profile. The `mobile` key is mapped
+  /// to the server's real mobile field. Offline or on a non-Odoo failure the changes are queued and applied locally;
+  /// Odoo errors are rethrown.
   Future<void> updatePartnerFields(Map<String, dynamic> updates) async {
     try {
       if (_userData == null) return;
@@ -313,6 +332,7 @@ class ProfileProvider extends ChangeNotifier {
     });
   }
 
+  /// Loads the cached profile, avatar and project-manager flag from local storage.
   Future<void> loadCachedUser() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -568,6 +588,7 @@ class ProfileProvider extends ChangeNotifier {
     }
   }
 
+  /// Whether the user is a project manager (always true for a system user); false while the profile is not loaded.
   bool get isProjectManager {
     if (_userData == null) return false;
     final session = OdooSessionManager.getCachedSessionSync();
@@ -575,6 +596,7 @@ class ProfileProvider extends ChangeNotifier {
     return _isProjectManager;
   }
 
+  /// Loads the country list into [countries].
   Future<void> loadCountries() async {
     _isLoadingCountries = true;
     notifyListeners();
@@ -589,6 +611,7 @@ class ProfileProvider extends ChangeNotifier {
     }
   }
 
+  /// Fetches `id`, `name` and `code` of all countries from Odoo, ordered by name.
   Future<List<Map<String, dynamic>>> fetchCountries() async {
     try {
       final result = await OdooSessionManager.callKwWithCompany({
@@ -607,6 +630,7 @@ class ProfileProvider extends ChangeNotifier {
     }
   }
 
+  /// Loads the states of [countryId] into [states].
   Future<void> loadStates(int countryId) async {
     _isLoadingStates = true;
     notifyListeners();
@@ -621,6 +645,7 @@ class ProfileProvider extends ChangeNotifier {
     }
   }
 
+  /// Fetches the states of [countryId] from Odoo.
   Future<List<Map<String, dynamic>>> fetchStates(int countryId) async {
     try {
       final result = await OdooSessionManager.callKwWithCompany({
@@ -892,6 +917,7 @@ class ProfileProvider extends ChangeNotifier {
     return parts.isNotEmpty ? parts.join(', ') : 'No address set';
   }
 
+  /// Empties [states].
   void clearStates() {
     _states = [];
     notifyListeners();
@@ -901,7 +927,7 @@ class ProfileProvider extends ChangeNotifier {
   Future<void> logout() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.clear();
+      await OdooServerDatabase.clearPreferencesKeepingDatabases(prefs);
     } catch (e) {
       _error = 'Logout failed: $e';
 
@@ -940,9 +966,11 @@ class ProfileProvider extends ChangeNotifier {
   }
 
   // Expose sync status and manual trigger for UI
+  /// Whether offline edits are waiting to be pushed to Odoo.
   bool get hasPendingUpdates =>
       _pendingUserUpdates.isNotEmpty || _pendingPartnerUpdates.isNotEmpty;
 
+  /// Pushes queued offline edits to Odoo now.
   Future<void> processPendingUpdates() => _processPendingUpdates();
 
   // ---------- Offline helpers ----------

@@ -3,12 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
-import 'package:mobo_project/base_app/features/profile/pages/profile_screen.dart';
-import 'package:mobo_project/base_app/features/profile/providers/profile_provider.dart';
-import 'package:mobo_project/base_app/core/providers/logout_view_model.dart';
-import 'package:mobo_project/base_app/core/theme/theme_provider.dart';
-import 'package:mobo_project/base_app/features/settings/providers/settings_provider.dart';
-import 'package:mobo_project/base_app/core/services/session_service.dart';
+import 'package:mobo_project/features/profile/pages/profile_screen.dart';
+import 'package:mobo_project/features/profile/providers/profile_provider.dart';
+import 'package:mobo_project/core/providers/logout_view_model.dart';
+import 'package:mobo_project/core/theme/theme_provider.dart';
+import 'package:mobo_project/features/settings/providers/settings_provider.dart';
+import 'package:mobo_project/core/services/session_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
 

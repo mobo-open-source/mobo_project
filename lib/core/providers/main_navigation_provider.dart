@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
+/// Tracks which bottom-navigation tab is selected (0 Dashboard, 1 Projects,
+/// 2 Tasks, 3 Timesheets) so any screen can switch tabs.
 class MainNavigationProvider with ChangeNotifier {
   int _selectedIndex = 0;
 
+  /// Index of the selected bottom-navigation tab.
   int get selectedIndex => _selectedIndex;
 
+  /// Selects tab [index], notifying listeners only if it changed.
   void setIndex(int index) {
     if (_selectedIndex != index) {
       _selectedIndex = index;
@@ -31,6 +35,7 @@ class MainNavigationProvider with ChangeNotifier {
     return pending;
   }
 
+  /// Returns to the Dashboard tab and clears any pending timer focus request.
   void reset() {
     _selectedIndex = 0;
     _timerFocusPending = false;

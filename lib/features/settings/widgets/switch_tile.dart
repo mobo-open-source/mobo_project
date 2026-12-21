@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../../../core/shared/widgets/toggles/mobo_toggle.dart';
 
+/// Settings list row with an icon, title, subtitle and a toggle.
 class SwitchTile extends StatelessWidget {
   final String title;
   final String subtitle;
+  /// HugeIcons icon data shown at the start of the row.
   final List<List<dynamic>> icon;
   final bool value;
+  /// Called with the new value when the toggle changes.
   final Function(bool)? onChanged;
 
   const SwitchTile({

@@ -12,6 +12,7 @@ import 'secure_storage_service.dart';
 /// This service acts as a central hub for session management, coordinating between
 /// [OdooSessionManager] for backend interaction and local storage for account persistence.
 class SessionService extends ChangeNotifier {
+  /// The shared singleton instance (also returned by the factory constructor).
   static final SessionService instance = SessionService._internal();
   factory SessionService() => instance;
   SessionService._internal();
@@ -20,9 +21,17 @@ class SessionService extends ChangeNotifier {
   bool _isInitialized = false;
   List<Map<String, dynamic>> _storedAccounts = [];
 
+  /// The active session, or `null` when nobody is logged in.
   AppSessionData? get currentSession => _currentSession;
+
+  /// Whether [initialize] has completed.
   bool get isInitialized => _isInitialized;
+
+  /// Whether a session is currently loaded. This does not check expiry.
   bool get hasValidSession => _currentSession != null;
+
+  /// Metadata of the accounts saved on this device (name, URL, database, avatar,
+  /// `isCurrent`). Passwords are never included; they live in [SecureStorageService].
   List<Map<String, dynamic>> get storedAccounts => _storedAccounts;
 
   /// Initializes the [SessionService].
@@ -31,9 +40,7 @@ class SessionService extends ChangeNotifier {
   /// retrieves the list of stored accounts, performing necessary password migrations,
   /// and ensures the current session is registered in the account list.
   Future<void> initialize() async {
-
     if (_isInitialized) {
-
       return;
     }
 
@@ -41,17 +48,18 @@ class SessionService extends ChangeNotifier {
     OdooSessionManager.setSessionCallbacks(
       onSessionUpdated: (sessionModel) {
         updateSession(sessionModel);
-        
+
         // Automatically ensure this account is stored persistently
-        // Use a slight delay to ensure the session is fully established if needed, 
-        // though calling it immediately is usually fine as storeAccount 
+        // Use a slight delay to ensure the session is fully established if needed,
+        // though calling it immediately is usually fine as storeAccount
         // will fetch additional user info if possible.
-        storeAccount(sessionModel, sessionModel.password);
+        // A failure here flags the account as needing re-authentication.
+        storeAccount(sessionModel, sessionModel.password).catchError((_) {});
       },
       onSessionCleared: () {
-
         clearSession();
       },
+      onSessionIdRotated: _adoptRotatedSessionId,
     );
 
     // Load current session
@@ -68,33 +76,60 @@ class SessionService extends ChangeNotifier {
 
     _isInitialized = true;
 
-
     notifyListeners();
   }
 
   /// Updates the current session state and notifies listeners.
   void updateSession(AppSessionData newSession) {
-
     _currentSession = newSession;
     notifyListeners();
   }
 
   /// Clears the current session from memory and notifies listeners.
   void clearSession() {
-
     _currentSession = null;
     notifyListeners();
   }
 
+  /// Follows a session id Odoo rotated, without notifying listeners: the
+  /// account is the same, so nothing on screen has to reload.
+  Future<void> _adoptRotatedSessionId(String previousId, String newId) async {
+    final current = _currentSession;
+    if (current != null && current.sessionId == previousId) {
+      _currentSession = current.copyWith(
+        odooSession: current.odooSession.updateSessionId(newId),
+      );
+    }
+  }
+
   /// Performs a full logout.
   ///
-  /// This clears the session on the Odoo server, wipes stored account metadata,
+  /// This ends the session on the Odoo server, wipes stored account metadata,
   /// removes all cached passwords, and resets the local service state.
+  ///
+  /// The server session is ended with the id it accepts now (Odoo rotates it),
+  /// in the background, so a slow or unreachable server never holds up the
+  /// logout. The saved accounts carry no session of their own, so there is
+  /// nothing else to end. Also wipes the whole secure storage (including the
+  /// stored session id). Errors are swallowed, so a failure part-way leaves
+  /// the remaining steps undone.
   Future<void> logout() async {
-
     try {
-      // Clear the session on the backend
+      final session = await OdooSessionManager.getCurrentSession();
+      final sessionId = await OdooSessionManager.liveSessionId();
+
+      // Clear the session locally
       await OdooSessionManager.logout();
+
+      if (session != null) {
+        unawaited(
+          OdooSessionManager.endServerSession(
+            url: session.serverUrl,
+            database: session.database,
+            sessionId: sessionId,
+          ),
+        );
+      }
 
       // Clear stored accounts for privacy
       await _clearStoredAccountsData();
@@ -104,17 +139,13 @@ class SessionService extends ChangeNotifier {
 
       // Clear session service state
       clearSession();
-    } catch (_) {
-
-
-    }
+    } catch (_) {}
   }
 
   // Account management methods
 
   /// Loads the list of accounts previously saved to [SharedPreferences].
   Future<void> _loadStoredAccounts() async {
-
     try {
       final prefs = await SharedPreferences.getInstance();
       List<String> storedAccountsJson =
@@ -127,7 +158,6 @@ class SessionService extends ChangeNotifier {
 
               return decoded;
             } catch (e) {
-
               return null;
             }
           })
@@ -140,7 +170,6 @@ class SessionService extends ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-
       _storedAccounts = [];
     }
   }
@@ -152,17 +181,15 @@ class SessionService extends ChangeNotifier {
     final currentUrlNormalized = _normalizeUrl(_currentSession!.serverUrl);
 
     // Check if current session is already stored
-    final currentExists = _storedAccounts.any(
-      (account) {
-        final accountUrl = _normalizeUrl(
-          account['serverUrl']?.toString() ?? account['url']?.toString() ?? '',
-        );
-        final accountUserId = (account['userId'] ?? account['id'])?.toString();
-        return accountUserId == _currentSession!.userId.toString() &&
-               accountUrl == currentUrlNormalized &&
-               account['database'] == _currentSession!.database;
-      },
-    );
+    final currentExists = _storedAccounts.any((account) {
+      final accountUrl = _normalizeUrl(
+        account['serverUrl']?.toString() ?? account['url']?.toString() ?? '',
+      );
+      final accountUserId = (account['userId'] ?? account['id'])?.toString();
+      return accountUserId == _currentSession!.userId.toString() &&
+          accountUrl == currentUrlNormalized &&
+          account['database'] == _currentSession!.database;
+    });
 
     if (!currentExists) {
       await storeAccount(
@@ -174,8 +201,24 @@ class SessionService extends ChangeNotifier {
 
   /// Removes duplicate account entries from the local storage list.
   Future<void> _cleanupDuplicateAccounts() async {
-
     final uniqueAccounts = <String, Map<String, dynamic>>{};
+
+    // Scrub credentials that older versions may have left in the account list.
+    bool scrubbed = false;
+    for (final account in _storedAccounts) {
+      if (account.remove('sessionId') != null) scrubbed = true;
+      if (account.containsKey('password')) scrubbed = true;
+      final legacyPassword = account.remove('password')?.toString() ?? '';
+      if (legacyPassword.isNotEmpty) {
+        // Keep the user signed in: move it to secure storage first.
+        final id = account['userId'] ?? account['id'];
+        final login = account['username'] ?? account['email'];
+        final db = account['database'];
+        final secure = SecureStorageService.instance;
+        await secure.storePassword('password_${id}_$db', legacyPassword);
+        await secure.storePassword('password_${login}_$db', legacyPassword);
+      }
+    }
 
     for (final account in _storedAccounts) {
       final userId = (account['userId'] ?? account['id'])?.toString() ?? '';
@@ -192,24 +235,13 @@ class SessionService extends ChangeNotifier {
 
       if (!uniqueAccounts.containsKey(key)) {
         uniqueAccounts[key] = account;
-      } else {
-        final existing = uniqueAccounts[key]!;
-        final currentHasPassword =
-            account['password']?.toString().isNotEmpty == true;
-        final existingHasPassword =
-            existing['password']?.toString().isNotEmpty == true;
-
-        if (currentHasPassword && !existingHasPassword) {
-          uniqueAccounts[key] = account;
-        }
       }
     }
 
     final originalCount = _storedAccounts.length;
     _storedAccounts = uniqueAccounts.values.toList();
 
-    if (_storedAccounts.length != originalCount) {
-
+    if (scrubbed || _storedAccounts.length != originalCount) {
       await _saveStoredAccountsWithRetry();
     }
   }
@@ -218,13 +250,17 @@ class SessionService extends ChangeNotifier {
   ///
   /// Metadata such as user name and server URL are stored in [SharedPreferences],
   /// while the [password] is stored using [SecureStorageService].
+  ///
+  /// The user's display name and avatar are fetched from the server on a
+  /// best-effort basis. When [markAsCurrent] is true the account becomes the
+  /// current one. If saving the password fails, the account is flagged
+  /// `needsReauth` and the error is rethrown. An empty [password] leaves any
+  /// stored password untouched.
   Future<void> storeAccount(
-      AppSessionData session,
+    AppSessionData session,
     String password, {
     bool markAsCurrent = true,
   }) async {
-
-
     try {
       String? imageBase64;
       String userDisplayName = session.userLogin;
@@ -257,7 +293,10 @@ class SessionService extends ChangeNotifier {
               try {
                 final raw = Base64Decoder().convert(img);
                 final preview = String.fromCharCodes(
-                    raw.take(200).toList(), 0, raw.length.clamp(0, 200));
+                  raw.take(200).toList(),
+                  0,
+                  raw.length.clamp(0, 200),
+                );
                 if (!preview.toLowerCase().contains('<svg')) {
                   imageBase64 = img;
                 }
@@ -267,9 +306,7 @@ class SessionService extends ChangeNotifier {
             }
           }
         }
-      } catch (e) {
-
-      }
+      } catch (e) {}
 
       // Create account data (WITHOUT password - stored securely)
       final accountData = {
@@ -285,7 +322,6 @@ class SessionService extends ChangeNotifier {
         'isCurrent': markAsCurrent,
         'lastLogin': DateTime.now().toIso8601String(),
         'imageBase64': imageBase64?.isNotEmpty == true ? imageBase64 : null,
-        'sessionId': session.sessionId,
       };
 
       // Mark all other accounts as not current only if this account is being marked as current
@@ -297,23 +333,19 @@ class SessionService extends ChangeNotifier {
 
       // Check if account already exists
       final normalizedUrl = _normalizeUrl(session.serverUrl);
-      final existingIndex = _storedAccounts.indexWhere(
-        (account) {
-          final accountUrl = _normalizeUrl(
-            account['serverUrl']?.toString() ?? account['url']?.toString() ?? '',
-          );
-          final accountUserId = (account['userId'] ?? account['id'])?.toString();
-          return accountUserId == session.userId.toString() &&
-                 accountUrl == normalizedUrl &&
-                 account['database'] == session.database;
-        },
-      );
+      final existingIndex = _storedAccounts.indexWhere((account) {
+        final accountUrl = _normalizeUrl(
+          account['serverUrl']?.toString() ?? account['url']?.toString() ?? '',
+        );
+        final accountUserId = (account['userId'] ?? account['id'])?.toString();
+        return accountUserId == session.userId.toString() &&
+            accountUrl == normalizedUrl &&
+            account['database'] == session.database;
+      });
 
       if (existingIndex != -1) {
-
         _storedAccounts[existingIndex] = accountData;
       } else {
-
         _storedAccounts.insert(0, accountData);
       }
 
@@ -321,42 +353,52 @@ class SessionService extends ChangeNotifier {
 
       // Store password with multiple patterns
       if (password.isNotEmpty) {
-        await _storePasswordWithMultiplePatterns(session, password);
+        try {
+          await _storePasswordWithMultiplePatterns(session, password);
+        } catch (_) {
+          // The account is saved but its password is not. Flag it so the
+          // account switcher asks the user to sign in again instead of
+          // failing later with a vague "password missing" error.
+          accountData['needsReauth'] = 'true';
+          await _saveStoredAccountsWithRetry();
+          notifyListeners();
+          rethrow;
+        }
       }
 
       notifyListeners();
     } catch (e) {
-
       rethrow;
     }
   }
 
   /// Securely stores the [password] using multiple key patterns for robustness.
   Future<void> _storePasswordWithMultiplePatterns(
-      AppSessionData session,
+    AppSessionData session,
     String password,
   ) async {
     if (password.isEmpty) return;
 
-    try {
-      final secureStorage = SecureStorageService.instance;
+    // Errors propagate to the caller: a password that was not saved must not
+    // look like it was.
+    final secureStorage = SecureStorageService.instance;
 
-      // Store password with multiple patterns for reliable retrieval
-      await secureStorage.storePassword(
-        'password_${session.userId}_${session.database}',
-        password,
-      );
-      await secureStorage.storePassword(
-        'password_${session.userLogin}_${session.database}',
-        password,
-      );
-
-    } catch (e) {
-
-    }
+    // Store password with multiple patterns for reliable retrieval
+    await secureStorage.storePassword(
+      'password_${session.userId}_${session.database}',
+      password,
+    );
+    await secureStorage.storePassword(
+      'password_${session.userLogin}_${session.database}',
+      password,
+    );
   }
 
   /// Attempts to retrieve a password from secure storage using various key patterns.
+  ///
+  /// Looks up the keys `password_<userId>_<database>` and
+  /// `password_<username>_<database>` for [accountData]; returns `null` if none
+  /// is found.
   Future<String?> retrievePasswordWithMultiplePatterns(
     Map<String, dynamic> accountData,
   ) async {
@@ -376,14 +418,12 @@ class SessionService extends ChangeNotifier {
       for (String key in passwordKeys) {
         final password = await secureStorage.getPassword(key);
         if (password != null && password.isNotEmpty) {
-
           return password;
         }
       }
 
       return null;
     } catch (e) {
-
       return null;
     }
   }
@@ -393,7 +433,6 @@ class SessionService extends ChangeNotifier {
     int maxRetries = 3;
     for (int attempt = 1; attempt <= maxRetries; attempt++) {
       try {
-
         final prefs = await SharedPreferences.getInstance();
 
         // JSON encode accounts
@@ -405,9 +444,7 @@ class SessionService extends ChangeNotifier {
 
         return; // Success
       } catch (e) {
-
         if (attempt == maxRetries) {
-
         } else {
           await Future.delayed(Duration(milliseconds: 100 * attempt));
         }
@@ -416,9 +453,11 @@ class SessionService extends ChangeNotifier {
   }
 
   /// Removes an account and its metadata from the stored account list.
+  ///
+  /// Does nothing for an out-of-range [accountIndex]. Passwords in secure storage
+  /// are not removed.
   Future<void> removeStoredAccount(int accountIndex) async {
     if (accountIndex < 0 || accountIndex >= _storedAccounts.length) {
-
       return;
     }
 
@@ -428,8 +467,9 @@ class SessionService extends ChangeNotifier {
   }
 
   /// Direct update of both memory state and global Odoo session manager.
+  ///
+  /// Returns `true` on success and `false` if the update failed.
   Future<bool> updateSessionDirectly(AppSessionData newSession) async {
-
     try {
       // Update the current session
       _currentSession = newSession;
@@ -442,7 +482,6 @@ class SessionService extends ChangeNotifier {
 
       return true;
     } catch (e) {
-
       return false;
     }
   }
@@ -454,6 +493,9 @@ class SessionService extends ChangeNotifier {
 
   // Legacy method for compatibility with login provider
   /// Compatibility method for updating credentials of the current active session.
+  ///
+  /// Stores [password] for the current session (the [username] argument is
+  /// ignored). Does nothing when there is no session.
   Future<void> updateAccountCredentials(
     String username,
     String password,
@@ -469,10 +511,7 @@ class SessionService extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('stored_accounts');
       _storedAccounts = [];
-
-    } catch (e) {
-
-    }
+    } catch (e) {}
   }
 
   /// Wipes all stored passwords from the device's secure storage.
@@ -480,10 +519,7 @@ class SessionService extends ChangeNotifier {
     try {
       // Clear all passwords from secure storage
       await SecureStorageService.instance.clearAll();
-
-    } catch (e) {
-
-    }
+    } catch (e) {}
   }
 
   /// Migrate passwords from SharedPreferences to secure storage
@@ -493,7 +529,6 @@ class SessionService extends ChangeNotifier {
 
       // Check if migration already done
       if (prefs.getBool('passwords_migrated') == true) {
-
         return;
       }
 
@@ -513,10 +548,7 @@ class SessionService extends ChangeNotifier {
 
       // Mark migration as complete
       await prefs.setBool('passwords_migrated', true);
-
-    } catch (e) {
-
-    }
+    } catch (e) {}
   }
 
   /// Normalizes a URL by trimming, lowercasing, and removing trailing slashes.

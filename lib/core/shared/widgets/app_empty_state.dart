@@ -3,10 +3,15 @@ import 'package:lottie/lottie.dart';
 
 import '../../config/app_colors.dart';
 
+/// Centered empty-list placeholder with a Lottie animation, a title, an optional
+/// subtitle and an optional outlined action button. Adapts its animation size on
+/// short screens.
 class AppEmptyState extends StatelessWidget {
   final String title;
   final String subtitle;
+  /// Called when the action button is tapped. The button is hidden when null.
   final VoidCallback? onAction;
+  /// Label of the action button (defaults to 'Clear All Filters').
   final String actionLabel;
 
   const AppEmptyState({

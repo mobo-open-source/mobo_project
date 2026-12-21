@@ -1,3 +1,4 @@
+/// A project milestone (`project.milestone`) with its deadline and reached state.
 class MilestoneModel {
   final int id;
   final String name;
@@ -13,6 +14,7 @@ class MilestoneModel {
     this.isReached = false,
   });
 
+  /// Builds a milestone from an Odoo `search_read` record, unwrapping the `project_id` many2one pair.
   factory MilestoneModel.fromOdoo(Map<String, dynamic> json) {
     return MilestoneModel(
       id: json['id'],

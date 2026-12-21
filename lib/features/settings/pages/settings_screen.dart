@@ -21,6 +21,7 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
+/// State for [SettingsScreen]; initializes [SettingsProvider] and loads biometric and SSL-bypass settings.
 class _SettingsScreenState extends State<SettingsScreen> {
   // Biometric authentication state
   bool _isBiometricEnabled = false;

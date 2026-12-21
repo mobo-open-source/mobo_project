@@ -5,10 +5,14 @@ import '../../../core/config/app_colors.dart' as AppTheme;
 import '../model/timesheet_model.dart';
 import '../provider/timesheet_provider.dart';
 
+/// List card for one [TimesheetModel], showing the task (or project) name, duration, date and
+/// sync/status state; pending offline entries are flagged.
 class TimesheetListTile extends StatelessWidget {
   final TimesheetModel ts;
   final VoidCallback onTap;
+  /// Called when delete is chosen from the action menu; the menu is shown only when [isAdmin] is true and this is set.
   final VoidCallback? onDelete;
+  /// Whether the row-action menu may be shown.
   final bool isAdmin;
 
   const TimesheetListTile({
@@ -121,7 +125,7 @@ class TimesheetListTile extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 4),
-              // Created Date row — label + value (matches CRM style)
+              // Created Date row — label + value
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

@@ -13,14 +13,21 @@ import '../../../core/widgets/mobo_button.dart';
 import '../../../core/shared/widgets/snackbars/custom_snackbar.dart';
 import '../provider/task_provider.dart';
 
+/// Attachment section for a task: lists its files with thumbnails, and lets the
+/// user pick, capture, upload, open and delete them. Without a [taskId] files are
+/// kept as local drafts and reported through [onLocalAttachmentsChanged].
 class AttachmentWidget extends StatefulWidget {
+  /// Task whose attachments are listed; null for a task that is not saved yet.
   final int? taskId;
+  /// Whether adding files is offered; when false the empty state is read-only.
   final bool showUpload;
 
   /// Shows the dashed "Add" tile at the end of the list. Pages that offer
   /// their own "Add" action (e.g. in a header) pass false.
   final bool showAddTile;
+  /// Called with the not-yet-uploaded draft files (`name`, base64 `datas`) whenever they change.
   final Function(List<Map<String, String>>)? onLocalAttachmentsChanged;
+  /// When set, the empty-state hint says to use "Add Attachment" (a parent-provided action) instead of "Edit".
   final VoidCallback? onPickRequested;
   /// Called whenever the number of attachments changes (load/add/delete).
   final ValueChanged<int>? onCountChanged;
@@ -48,6 +55,7 @@ class AttachmentWidget extends StatefulWidget {
   State<AttachmentWidget> createState() => AttachmentWidgetState();
 }
 
+/// State of [AttachmentWidget]; its public [refresh] and [pickAndUpload] can be called through a `GlobalKey`.
 class AttachmentWidgetState extends State<AttachmentWidget> {
   List<Map<String, dynamic>> _attachments = [];
   bool _isLoading = true;
@@ -217,6 +225,8 @@ class AttachmentWidgetState extends State<AttachmentWidget> {
   /// of memory.
   static const int _maxUploadBytes = 20 * 1024 * 1024;
 
+  /// Opens the picker sheet (photo gallery, camera or video) and uploads or
+  /// stages the chosen files. Does nothing while an upload is in progress.
   Future<void> pickAndUpload() async {
     if (_isUploading) return;
     final isDark = Theme.of(context).brightness == Brightness.dark;

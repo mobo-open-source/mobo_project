@@ -1,3 +1,4 @@
+/// A project tag (`project.tags`) with its Odoo colour index.
 class ProjectTag {
   final int id;
   final String name;
@@ -9,6 +10,7 @@ class ProjectTag {
     required this.color,
   });
 
+  /// Restores a tag from JSON produced by [toJson] or from an Odoo tag record.
   factory ProjectTag.fromJson(Map<String, dynamic> json) {
     return ProjectTag(
       id: json['id'],
@@ -17,14 +19,20 @@ class ProjectTag {
     );
   }
 
+  /// Serialises this tag to a plain map for local caching.
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'color': color};
 }
 
+/// A project (`project.project`) as shown in the project list, kanban and detail screens.
+///
+/// Can be parsed from Odoo's wire format ([ProjectModel.fromOdoo]) or from the
+/// local cache format ([ProjectModel.fromJson] / [toJson]).
 class ProjectModel {
   final int id;
   final String name;
   final String displayName;
   final DateTime? dateStart;
+  /// End date of the project (Odoo's `date` field).
   final DateTime? date; // End date
   final int? userId;
   final int? companyId;
@@ -41,12 +49,15 @@ class ProjectModel {
   final int? stageId;
   final String? aliasEmail;
   final bool ratingActive;
+  /// Number of customer ratings received on this project.
   final int ratingCount;
   final double ratingAvg;
   final bool allowMilestones;
   final int milestoneCount;
   final int milestoneCountReached;
+  /// Status key of the latest project update (for example on track or at risk).
   final String? lastUpdateStatus;
+  /// Odoo colour index matching [lastUpdateStatus] (the project update status).
   final int lastUpdateColor;
   final String? privacyVisibility;
   final double? percentageSatisfactionProject;
@@ -139,6 +150,8 @@ class ProjectModel {
     );
   }
 
+  /// Builds a project from an Odoo `search_read` record, unwrapping many2one pairs
+  /// such as `user_id`, `company_id`, `partner_id` and `stage_id`.
   factory ProjectModel.fromOdoo(Map<String, dynamic> json) {
     return ProjectModel(
       id: json['id'],
@@ -207,6 +220,7 @@ class ProjectModel {
     );
   }
 
+  /// Serialises this project (camelCase keys) for the offline cache; restore with [ProjectModel.fromJson].
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -244,6 +258,7 @@ class ProjectModel {
     };
   }
 
+  /// Restores a project from the map produced by [toJson].
   factory ProjectModel.fromJson(Map<String, dynamic> json) {
     return ProjectModel(
       id: json['id'] as int,

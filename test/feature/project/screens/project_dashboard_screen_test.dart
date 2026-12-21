@@ -4,11 +4,11 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mobo_project/feature/project/screens/project_dashboard_screen.dart';
-import 'package:mobo_project/feature/project/provider/task_provider.dart';
-import 'package:mobo_project/base_app/core/theme/theme_provider.dart';
-import 'package:mobo_project/feature/project/model/project_model.dart';
-import 'package:mobo_project/feature/project/model/task_model.dart';
+import 'package:mobo_project/features/project/screens/project_dashboard_screen.dart';
+import 'package:mobo_project/features/project/provider/task_provider.dart';
+import 'package:mobo_project/core/theme/theme_provider.dart';
+import 'package:mobo_project/features/project/model/project_model.dart';
+import 'package:mobo_project/features/project/model/task_model.dart';
 
 @GenerateNiceMocks([
   MockSpec<TaskProvider>(),

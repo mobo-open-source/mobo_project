@@ -4,17 +4,17 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mobo_project/feature/timesheet/screens/timesheet_list_screen.dart';
-import 'package:mobo_project/feature/timesheet/provider/timesheet_provider.dart';
-import 'package:mobo_project/feature/project/provider/project_provider.dart';
-import 'package:mobo_project/base_app/features/profile/providers/profile_provider.dart';
-import 'package:mobo_project/base_app/features/company/providers/company_provider.dart';
-import 'package:mobo_project/base_app/core/theme/theme_provider.dart';
-import 'package:mobo_project/feature/project/provider/task_provider.dart';
-import 'package:mobo_project/base_app/features/company/providers/company_provider.dart';
-import 'package:mobo_project/base_app/core/theme/theme_provider.dart';
+import 'package:mobo_project/features/timesheet/screens/timesheet_list_screen.dart';
+import 'package:mobo_project/features/timesheet/provider/timesheet_provider.dart';
+import 'package:mobo_project/features/project/provider/project_provider.dart';
+import 'package:mobo_project/features/profile/providers/profile_provider.dart';
+import 'package:mobo_project/features/company/providers/company_provider.dart';
+import 'package:mobo_project/core/theme/theme_provider.dart';
+import 'package:mobo_project/features/project/provider/task_provider.dart';
 import 'package:mobo_project/core/providers/main_navigation_provider.dart';
-import 'package:mobo_project/base_app/core/services/session_service.dart';
+import 'package:mobo_project/core/services/session_service.dart';
+import 'package:mobo_project/core/shared/widgets/global_timer_banner.dart';
+import 'package:mobo_project/core/utils/global_keys.dart';
 
 @GenerateNiceMocks([
   MockSpec<TimesheetProvider>(),
@@ -82,7 +82,7 @@ void main() {
     )).thenAnswer((_) async {});
   });
 
-  Widget createWidgetUnderTest() {
+  Widget createWidgetUnderTest({bool withTimerBanner = false}) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<TimesheetProvider>.value(value: mockTimesheetProvider),
@@ -92,8 +92,13 @@ void main() {
         ChangeNotifierProvider<ThemeProvider>.value(value: mockThemeProvider),
         ChangeNotifierProvider<SessionService>.value(value: SessionService()),
       ],
-      child: const MaterialApp(
-        home: TimesheetListScreen(),
+      child: MaterialApp(
+        // The running timer is shown by the app-wide chip that main.dart puts
+        // around every screen.
+        builder: withTimerBanner
+            ? (context, child) => GlobalTimerBanner(child: child!)
+            : null,
+        home: const TimesheetListScreen(),
       ),
     );
   }
@@ -106,13 +111,20 @@ void main() {
 
   testWidgets('TimesheetListScreen shows timer when running', (WidgetTester tester) async {
     when(mockTimesheetProvider.isTimerRunning).thenReturn(true);
+    when(mockTimesheetProvider.isTimerActive).thenReturn(true);
     when(mockTimesheetProvider.currentDuration).thenReturn(const Duration(minutes: 5));
     when(mockTimesheetProvider.activeProjectName).thenReturn('Test Project');
+    // The chip stays hidden while the splash screen is up.
+    splashActive.value = false;
+    addTearDown(() => splashActive.value = true);
 
-    await tester.pumpWidget(createWidgetUnderTest());
+    await tester.pumpWidget(createWidgetUnderTest(withTimerBanner: true));
     await tester.pump();
 
-    expect(find.textContaining('00:05:00'), findsNWidgets(2));
-    expect(find.text('Test Project'), findsOneWidget);
+    expect(find.textContaining('00:05:00'), findsOneWidget);
+    // With a timer running the FAB only offers a manual entry, not the
+    // start-timer / manual choice.
+    expect(find.byType(ExpandableFab), findsNothing);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
   });
 }

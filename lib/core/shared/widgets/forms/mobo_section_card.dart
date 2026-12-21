@@ -11,11 +11,13 @@ class MoboSectionCard extends StatelessWidget {
   final bool isDark;
   final String title;
   final List<Widget> children;
+  /// Padding around [children]; a default is used when null.
   final EdgeInsets? contentPadding;
   /// Optional HugeIcons icon shown to the left of the title.
   final dynamic icon;
   /// Color of the icon. Defaults to the theme's primary color.
   final Color? iconColor;
+  /// Optional widget at the right end of the header row.
   final Widget? trailing;
 
   const MoboSectionCard({

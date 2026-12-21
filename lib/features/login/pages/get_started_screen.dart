@@ -44,7 +44,6 @@ const List<_Slide> _slides = [
 ];
 
 /// The intro carousel shown the first time the app is opened.
-///keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep SHA256
 /// It is shown once per install: the "seen" flag lives in [SharedPreferences],
 /// so clearing the app's data or reinstalling brings it back, while logging out
 /// does not (logout only removes session keys). Tapping "Get Started" records

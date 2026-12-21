@@ -1,75 +1,70 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'odoo_session_manager.dart';
-import 'session_service.dart';
 import '../utils/global_keys.dart';
-import '../shared/widgets/dialogs/common_dialog.dart';
-import '../../app/app_entry.dart';
-import '../../features/company/providers/company_provider.dart';
-import '../../features/profile/providers/profile_provider.dart';
-import '../../features/project/provider/task_provider.dart';
-import '../../features/project/provider/project_provider.dart';
-import '../../features/timesheet/provider/timesheet_provider.dart';
+import '../utils/provider_utils.dart';
+import '../../features/login/pages/server_setup_screen.dart';
 
-/// Shows a blocking "please log in again" dialog when a silent
-/// re-authentication attempt (using the password stored for the current
-/// session) has been rejected by the server — i.e. the session has actually
-/// expired and the cached credentials no longer work, so a fresh login is
-/// unavoidable.
+/// Signs the user out once the server has ended their session (an Odoo
+/// "Log out" of the device, or a `db_name` change) and opens the server
+/// screen with [SessionEndedException.userMessage].
+///
+/// Only the active account is signed out: the saved accounts and the last
+/// server and database stay. The session is also checked when the app comes
+/// back from the background, when no call has failed yet.
 class SessionExpiryHandler {
   SessionExpiryHandler._();
 
-  static bool _isDialogShowing = false;
+  static final _ResumeCheck _resumeCheck = _ResumeCheck();
+  static bool _observing = false;
 
+  /// Registers the sign-out as the session-expired callback of
+  /// [OdooSessionManager], and the session check on resume.
+  ///
+  /// Call once at app start-up.
   static void init() {
-    OdooSessionManager.setSessionExpiredCallback(_show);
+    OdooSessionManager.setSessionExpiredCallback(_signOut);
+    if (!_observing) {
+      WidgetsBinding.instance.addObserver(_resumeCheck);
+      _observing = true;
+    }
   }
 
-  static void _show() {
+  static Future<void> _signOut() async {
     final context = navigatorKey.currentContext;
-    if (context == null || _isDialogShowing) return;
-    _isDialogShowing = true;
+    // The app-wide feature providers are top-level singletons that would
+    // otherwise keep the signed-out account's data and timers, as on logout.
+    if (context != null && context.mounted) {
+      try {
+        await resetAllAppProviders(context);
+      } catch (_) {}
+    }
 
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => PopScope(
-        canPop: false,
-        child: CommonDialog(
-          title: 'Session Expired',
-          message: 'Your session has expired. Please log in again to continue.',
-          destructivePrimary: true,
-          primaryLabel: 'Log In Again',
-          onPrimary: () => _logout(dialogContext),
+    await OdooSessionManager.logout(keepOtherAccounts: true);
+
+    navigatorKey.currentState?.pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => const ServerSetupScreen(
+          initialError: SessionEndedException.userMessage,
         ),
       ),
-    ).whenComplete(() => _isDialogShowing = false);
+      (route) => false,
+    );
   }
+}
 
-  /// Replicates the exact logout sequence used by the Profile screen's
-  /// Logout button (`SessionService.logout()`), then returns to `AppEntry`
-  /// so the user lands back on the login/server-setup flow. Also resets the
-  /// app-wide feature providers — they are top-level singletons that
-  /// otherwise keep showing their last (session-expired) error/data after
-  /// logging back in, since they are never rebuilt/disposed by navigation
-  /// alone.
-  static Future<void> _logout(BuildContext dialogContext) async {
-    Navigator.of(dialogContext).pop();
-    final context = navigatorKey.currentContext;
+/// Checks the session when the app returns after being paused, such as after
+/// the user logged this device out in Odoo from another one.
+class _ResumeCheck with WidgetsBindingObserver {
+  bool _wasPaused = false;
 
-    await SessionService.instance.logout();
-
-    if (context != null && context.mounted) {
-      context.read<CompanyProvider>().reset();
-      context.read<ProfileProvider>().resetState();
-      context.read<TaskProvider>().clearTasks();
-      context.read<ProjectProvider>().clearProjects();
-      context.read<TimesheetProvider>().reset();
-
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const AppEntry()),
-        (route) => false,
-      );
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      _wasPaused = true;
+    } else if (state == AppLifecycleState.resumed && _wasPaused) {
+      _wasPaused = false;
+      unawaited(OdooSessionManager.verifySession());
     }
   }
 }

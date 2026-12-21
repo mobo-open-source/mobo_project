@@ -3,8 +3,12 @@ import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobo_project/core/services/review_service.dart';
 
+/// Star-rating prompt (defaults to 5 stars). Ratings of 4 or more call [onGoodReview]; lower ratings
+/// reveal a comment box and call [onBadReview]. Both callbacks receive the rating and the comment text.
 class CustomRatingDialog extends StatefulWidget {
+  /// Called with (rating, comment) when the user submits a rating of 4 stars or more.
   final Function(double, String) onGoodReview;
+  /// Called with (rating, comment) when the user submits a rating below 4 stars.
   final Function(double, String) onBadReview;
 
   const CustomRatingDialog({
@@ -16,6 +20,8 @@ class CustomRatingDialog extends StatefulWidget {
   @override
   State<CustomRatingDialog> createState() => _CustomRatingDialogState();
 
+  /// Shows the dialog wired to [ReviewService]: a good rating stops future prompts and requests an
+  /// in-app store review; a bad rating postpones prompting for 180 days and sends the feedback by email.
   static Future<void> show(BuildContext context) {
     return showDialog(
       context: context,

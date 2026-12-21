@@ -4,8 +4,11 @@ import '../../../config/app_colors.dart';
 
 /// Widget to display module/app missing errors prominently
 class ModuleMissingError extends StatelessWidget {
+  /// Error text to show. If it mentions a missing/uninstalled module, Project or Timesheet, it is presented as a 'Module Not Installed' error, otherwise as a generic error.
   final String errorMessage;
+  /// Called when Retry is tapped. The button is hidden when null.
   final VoidCallback? onRetry;
+  /// Called when the contact-admin button is tapped. The button is hidden when null.
   final VoidCallback? onContactAdmin;
 
   const ModuleMissingError({

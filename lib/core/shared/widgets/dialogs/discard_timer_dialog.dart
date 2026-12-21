@@ -21,8 +21,7 @@ Future<void> showDiscardTimerDialog(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Warning icon above the title, as in the event app's discard
-            // dialog (CommonDialog with topIconCentered). The brand colour in
+            // Warning icon above the title, in the brand colour in
             // both themes.
             Center(
               child: Container(

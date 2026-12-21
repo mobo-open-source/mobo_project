@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+/// Rounded card with a title header row (and optional trailing widget) above a list of child widgets.
 class SectionCard extends StatelessWidget {
   final String title;
+  /// HugeIcons icon data for the section. Not currently rendered by this widget.
   final List<List<dynamic>> icon;
   final List<Widget> children;
+  /// Optional widget shown at the right end of the title row.
   final Widget? headerTrailing;
 
   const SectionCard({

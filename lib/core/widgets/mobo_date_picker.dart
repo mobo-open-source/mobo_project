@@ -3,12 +3,14 @@ import '../utils/color_constants.dart';
 
 /// Themed wrapper around the Material date picker so every date picker in the
 /// app uses the same Mobo colours (primary header, primary selection, primary
-/// "today" border) — matches the helper used in mobo Sales / CRM.
+/// "today" border).
 ///
 /// In portrait the dialog is [_CompactDatePickerDialog], which sizes the
 /// calendar to the shown month's real week count; landscape keeps Flutter's own
 /// side-by-side [DatePickerDialog].
 class MoboDatePicker {
+  /// Shows the themed date picker dialog. Dates are normalised to date-only; the range defaults to
+  /// years 2000 to 2100 and the initial date to today. Resolves to the picked date, or null if cancelled.
   static Future<DateTime?> show({
     required BuildContext context,
     DateTime? initialDate,
@@ -42,6 +44,7 @@ class MoboDatePicker {
     );
   }
 
+  /// Derives the picker theme from the ambient one, applying the brand colours for the given brightness.
   static ThemeData _theme(BuildContext context, bool isDark) {
     final base = Theme.of(context);
     const primary = ColorConstants.primaryRed;

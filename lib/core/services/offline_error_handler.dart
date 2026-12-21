@@ -9,6 +9,7 @@ import '../exceptions/odoo_error_mapper.dart';
 /// Provides automatic error classification, user-friendly messaging, and retry capabilities.
 class OfflineErrorHandler {
   OfflineErrorHandler._();
+  /// The shared singleton instance.
   static final OfflineErrorHandler instance = OfflineErrorHandler._();
 
   StreamSubscription<bool>? _internetSubscription;
@@ -18,6 +19,10 @@ class OfflineErrorHandler {
   bool _hasShownServerUnreachableSnackbar = false;
 
   /// Initialize the error handler with connectivity monitoring
+  ///
+  /// Subscribes to [ConnectivityService] and shows snackbars on [context] when the
+  /// device goes offline or back online, or when the server becomes unreachable
+  /// or reachable again. Replaces any previous subscriptions.
   void initialize(BuildContext context) {
     _lastContext = context;
     _startMonitoring();
@@ -86,6 +91,10 @@ class OfflineErrorHandler {
 
   /// Handle an error and show appropriate snackbar
   /// Returns a user-friendly error message
+  ///
+  /// The snackbar style depends on the error type (offline, server unreachable,
+  /// network, or generic error); [fallbackMessage] is used when the error cannot
+  /// be classified.
   String handleError(
     BuildContext context,
     Object error, {
@@ -172,6 +181,12 @@ class OfflineErrorHandler {
   }
 
   /// Execute an operation with automatic error handling and retry capability
+  ///
+  /// Returns the result of [operation], or `null` if it threw. When
+  /// [showSnackbar] is set, the error is reported through [handleError] using
+  /// [errorMessage] as the fallback text. If [onRetry] is given and the error is
+  /// connectivity-related, an additional error snackbar is shown; [onRetry]
+  /// itself is not invoked here.
   Future<T?> executeWithErrorHandling<T>({
     required BuildContext context,
     required Future<T> Function() operation,
@@ -213,6 +228,12 @@ class OfflineErrorHandler {
   }
 
   /// Retry an operation with exponential backoff
+  ///
+  /// Runs [operation] up to [maxAttempts] times, waiting [initialDelay] before the
+  /// first retry and multiplying the delay by [backoffMultiplier] each time.
+  /// Each attempt first checks for internet access and fails with
+  /// [NoInternetException] if there is none. The last error is rethrown once
+  /// attempts are exhausted.
   Future<T?> retryOperation<T>({
     required Future<T> Function() operation,
     int maxAttempts = 3,
@@ -253,6 +274,8 @@ class OfflineErrorHandler {
   }
 
   /// Dispose subscriptions
+  ///
+  /// Cancels the connectivity subscriptions and drops the stored context.
   void dispose() {
     _internetSubscription?.cancel();
     _serverSubscription?.cancel();

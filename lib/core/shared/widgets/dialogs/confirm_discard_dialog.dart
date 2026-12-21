@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'common_dialog.dart';
 
+/// 'Discard Changes?' confirmation built on [CommonDialog]; pops `true` to leave and `false` to stay.
 class ConfirmDiscardDialog extends StatelessWidget {
   final String title;
   final String message;
@@ -31,6 +32,7 @@ class ConfirmDiscardDialog extends StatelessWidget {
     );
   }
 
+  /// Shows the dialog; resolves to `true` if the user chose to discard, `false` to stay, or null if dismissed.
   static Future<bool?> show(BuildContext context, {
     String title = 'Discard Changes?',
     String message = 'You have unsaved changes that will be lost. Are you sure you want to discard them?',

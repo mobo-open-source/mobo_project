@@ -19,9 +19,13 @@ class MoboFormField extends StatefulWidget {
   final String? Function(String?)? validator;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onFieldSubmitted;
+  /// HugeIcons icon data shown at the start of the field.
   final dynamic prefixIcon;
+  /// Widget shown at the end of the field.
   final Widget? suffixWidget;
+  /// Disables typing, for example when [onTap] opens a picker instead.
   final bool readOnly;
+  /// Called when the field is tapped.
   final VoidCallback? onTap;
   final bool isDark;
 

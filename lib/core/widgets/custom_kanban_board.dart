@@ -6,19 +6,35 @@ import 'package:hugeicons/hugeicons.dart';
 import '../shared/widgets/shimmer_loading.dart';
 import '../config/app_colors.dart';
 
+/// Horizontally scrolling kanban board with drag-and-drop between stage columns, pinned column
+/// headers, pull-to-refresh and a shimmer skeleton while loading. Items whose stage is not in [stages] are
+/// collected in an extra 'None' column.
+/// Dropping an item on another column calls [onReorder]; moves within a column are ignored.
 class CustomKanbanBoard<T> extends StatefulWidget {
+  /// All items to place on the board.
   final List<T> data;
+  /// Stage columns in display order; each map needs an integer `id` and a `name`.
   final List<Map<String, dynamic>> stages;
+  /// Returns the stage name of an item.
   final String Function(T) getStageName;
+  /// Returns the id of the stage an item belongs to; used to group items into columns.
   final int Function(T) getStageId;
+  /// Builds the card for one item.
   final Widget Function(T) itemBuilder;
+  /// Called with the dropped item, the target stage id and the target stage name.
   final Function(T, int, String) onReorder;
+  /// Called on pull-to-refresh.
   final VoidCallback? onRefresh;
+  /// Shows the loading skeleton instead of the columns.
   final bool isLoading;
   final Widget Function(int stageId, String stageName, List<T> items)?
+  /// Replaces the default column header content (stage name pill and actions).
   headerBuilder;
+  /// Called with the stage id when a column's '+' button is tapped. The button is hidden when null.
   final Function(int stageId)? onAddPressed;
+  /// Called when the trailing 'add stage' column is tapped. The column is hidden when null.
   final VoidCallback? onAddStagePressed;
+  /// Called with the stage id and 'edit' or 'delete' from a column's overflow menu. The menu is hidden when null.
   final Function(int stageId, String action)? onStageAction;
 
   const CustomKanbanBoard({

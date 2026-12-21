@@ -2,6 +2,8 @@ import 'package:odoo_rpc/odoo_rpc.dart';
 import '../../../core/exceptions/odoo_error_mapper.dart';
 import '../../../core/models/app_error.dart';
 
+/// Extracts a human-readable message from an Odoo RPC error [e], preferring the
+/// server-supplied `data.message`/`message` and stripping stack traces and map syntax.
 String extractOdooErrorMessage(dynamic e) {
   if (e is OdooException) {
     final err = e.error;
@@ -58,6 +60,8 @@ String _cleanOdooMessage(String msg) {
   return msg;
 }
 
+/// Maps an exception [e] to an [AppError] (title and subtitle) suitable for the
+/// error screens, for example no connection, timeout, session expired or access denied.
 AppError mapError(dynamic e) {
   final errorString = e.toString().toLowerCase();
 

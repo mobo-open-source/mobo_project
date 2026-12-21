@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:odoo_rpc/odoo_rpc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:mobo_project/feature/project/provider/task_provider.dart';
-import 'package:mobo_project/feature/project/model/task_model.dart';
-import 'package:mobo_project/base_app/core/services/odoo_session_manager.dart';
-import 'package:mobo_project/base_app/core/models/appsession.dart';
+import 'package:mobo_project/features/project/provider/task_provider.dart';
+import 'package:mobo_project/features/project/model/task_model.dart';
+import 'package:mobo_project/core/services/odoo_session_manager.dart';
+import 'package:mobo_project/core/models/appsession.dart';
 import '../../../core/services/odoo_session_manager_test.mocks.dart';
 
 void main() {
@@ -18,6 +18,8 @@ void main() {
     SharedPreferences.setMockInitialValues({'userId': 1});
     OdooSessionManager.resetForTesting();
     OdooSessionManager.setClientForTesting(mockClient);
+    // A mock client carries no session of its own.
+    when(mockClient.sessionId).thenReturn(null);
     
     // Mock session
     final mockSession = AppSessionData(
@@ -89,7 +91,7 @@ void main() {
       expect(taskProvider.isLoading, isFalse);
     });
 
-    test('createTask calls Odoo and returns true on success', () async {
+    test('createTask calls Odoo and returns the new id on success', () async {
       when(mockClient.callKw(any)).thenAnswer((invocation) async {
         final payload = invocation.positionalArguments[0] as Map<String, dynamic>;
         if (payload['method'] == 'create' && payload['model'] == 'project.task') {
@@ -98,12 +100,12 @@ void main() {
         return null;
       });
 
-      final success = await taskProvider.createTask({
+      final newId = await taskProvider.createTask({
         'name': 'New Task',
         'project_id': 1,
       });
 
-      expect(success, isTrue);
+      expect(newId, 101);
       // Verify normalization happened (user_id -> user_ids for example if I had user_id in input)
     });
 

@@ -3,9 +3,13 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:mobo_project/core/utils/color_constants.dart';
 import '../model/project_model.dart';
 
+/// Card for a project in the project kanban board, showing its name, update
+/// status, customer, task count, tags, manager and date.
 class ProjectKanbanTile extends StatelessWidget {
   final ProjectModel project;
+  /// Called when the card is tapped.
   final VoidCallback? onTap;
+  /// Called when "Edit" is chosen from the card's menu; the menu is hidden when null.
   final VoidCallback? onEdit;
 
   const ProjectKanbanTile({super.key, required this.project, this.onTap, this.onEdit});
@@ -121,7 +125,7 @@ class ProjectKanbanTile extends StatelessWidget {
                 const SizedBox(height: 2),
               ],
 
-              // Total tasks (like expected revenue in CRM)
+              // Total tasks
               Text(
                 '${project.taskCount} Task${project.taskCount != 1 ? 's' : ''}',
                 style: TextStyle(

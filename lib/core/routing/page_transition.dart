@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 // Slide + fade transition used on Android; iOS uses CupertinoPageRoute
 
+/// Route that slides [page] in from the right while fading in (220 ms).
 PageRoute<T> slidingPageTransitionRL<T>(BuildContext context, Widget page) {
   const curve = Curves.easeOutCubic;
   return PageRouteBuilder<T>(
@@ -31,6 +32,7 @@ PageRoute<T> slidingPageTransitionRL<T>(BuildContext context, Widget page) {
   );
 }
 
+/// Route that slides [page] in from the left while fading in (220 ms).
 PageRoute<T> slidingPageTransitionLR<T>(BuildContext context, Widget page) {
   const curve = Curves.easeOutCubic;
   return PageRouteBuilder<T>(
@@ -58,6 +60,9 @@ PageRoute<T> slidingPageTransitionLR<T>(BuildContext context, Widget page) {
   );
 }
 
+/// Platform-appropriate route to [page]: a [CupertinoPageRoute] on iOS, otherwise
+/// a sliding fade transition from the right, or from the left when [fromLeft]
+/// is true.
 PageRoute<T> dynamicRoute<T>(BuildContext context, Widget page, {bool fromLeft = false}) {
   if (defaultTargetPlatform == TargetPlatform.iOS) {
     return CupertinoPageRoute<T>(

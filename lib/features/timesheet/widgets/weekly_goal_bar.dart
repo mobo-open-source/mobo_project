@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:mobo_project/core/utils/color_constants.dart';
 import '../model/timesheet_model.dart';
 
+/// Card showing hours logged this week against a weekly target, with a progress bar and percentage.
 class WeeklyGoalBar extends StatelessWidget {
+  /// Hours logged so far this week.
   final double loggedHours;
+  /// Weekly goal in hours (default 40).
   final double targetHours;
   final bool isDark;
 

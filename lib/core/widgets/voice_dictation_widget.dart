@@ -9,8 +9,12 @@ import 'package:mobo_project/core/utils/color_constants.dart';
 import 'package:mobo_project/core/services/runtime_permission_service.dart';
 import 'package:mobo_project/core/shared/widgets/snackbars/custom_snackbar.dart';
 
+/// Microphone button that dictates speech into [controller]. Tapping it opens a recording bar (with
+/// pause, stop and cancel) and inserts the recognised text at the cursor or over the current selection.
 class VoiceDictationWidget extends StatefulWidget {
+  /// Text field controller that receives the dictated text.
   final TextEditingController controller;
+  /// Optional label. Not currently used by the widget.
   final String? label;
 
   const VoiceDictationWidget({super.key, required this.controller, this.label});
@@ -387,6 +391,7 @@ class _VoiceDictationWidgetState extends State<VoiceDictationWidget> {
 
 // ── WhatsApp-style recording bar ──────────────────────────────────────────────
 
+/// Recording bar with an elapsed-time counter, animated waveform and pause/resume, stop and cancel controls.
 class _RecordingBar extends StatefulWidget {
   final VoidCallback onStop;
   final VoidCallback onCancel;
@@ -613,6 +618,7 @@ class _RecordingBarState extends State<_RecordingBar>
 
 // ── Waveform painter ──────────────────────────────────────────────────────────
 
+/// Paints the animated waveform bars of the recording bar; bars freeze while paused.
 class _WaveformPainter extends CustomPainter {
   final double progress;
   final Color color;

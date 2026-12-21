@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 /// Reusable quantity input dialog
 class QuantityDialog {
+  /// Prompts for a decimal quantity prefilled with [initialValue]. Resolves to the parsed number
+  /// (null if the text is not a valid number) on Confirm, or null on Cancel.
   static Future<double?> show(
     BuildContext context, {
     String title = 'Enter Quantity',

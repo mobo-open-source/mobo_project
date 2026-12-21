@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 /// "Paused" status of a timer). When false the child is shown at full opacity
 /// and no animation runs.
 class BlinkingWidget extends StatefulWidget {
+  /// Whether the fade animation is running.
   final bool blinking;
   final Widget child;
+  /// Duration of one fade cycle (one direction).
   final Duration period;
+  /// Lowest opacity reached at the dimmest point of the fade.
   final double minOpacity;
 
   const BlinkingWidget({

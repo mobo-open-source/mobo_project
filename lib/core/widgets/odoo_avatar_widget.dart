@@ -7,9 +7,13 @@ import 'package:hugeicons/hugeicons.dart';
 /// raster images (PNG/JPEG) and SVG images which Odoo can return from
 /// the `image_1920` or `image_128` fields.
 class OdooAvatarWidget extends StatelessWidget {
+  /// Decoded image bytes (PNG/JPEG/SVG). Null or empty shows the placeholder icon.
   final Uint8List? imageBytes;
+  /// Radius of the circular avatar.
   final double radius;
+  /// Background behind the placeholder; defaults to a theme-dependent grey.
   final Color? backgroundColor;
+  /// Colour of the placeholder icon; defaults to a theme-dependent grey.
   final Color? placeholderIconColor;
 
   const OdooAvatarWidget({

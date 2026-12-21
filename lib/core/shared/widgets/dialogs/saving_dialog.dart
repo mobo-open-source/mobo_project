@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:mobo_project/core/utils/color_constants.dart';
 
-/// Blocking loading dialog, identical in layout to the Mobo Events app
-/// loading dialog: 60dp tinted circle with a 30dp rotating-dots loader,
+/// Blocking loading dialog: 60dp tinted circle with a 30dp rotating-dots loader,
 /// bold title and a muted subtitle.
 ///
 /// [show] returns a function that closes the dialog; it is safe to call more
 /// than once.
 class SavingDialog {
+  /// Shows the dialog and returns a function that closes it.
   static VoidCallback show(
     BuildContext context, {
     required String title,
@@ -16,6 +16,7 @@ class SavingDialog {
   }) {
     BuildContext? dialogContext;
     var closed = false;
+    final navigator = Navigator.of(context, rootNavigator: true);
 
     showDialog<void>(
       context: context,
@@ -33,10 +34,18 @@ class SavingDialog {
       if (closed) return;
       closed = true;
       final ctx = dialogContext;
-      if (ctx != null && ctx.mounted) Navigator.of(ctx).pop();
+      if (ctx == null) {
+        // Closed before the dialog was first built (the work finished within
+        // a frame): its route is still on top of the root navigator, so pop
+        // it there, or it would stay open.
+        if (navigator.mounted) navigator.pop();
+      } else if (ctx.mounted) {
+        Navigator.of(ctx).pop();
+      }
     };
   }
 
+  /// Builds the dialog body so other dialogs (for example [LoadingDialog]) can reuse the same layout.
   static Widget buildContent(
     BuildContext context, {
     required String title,

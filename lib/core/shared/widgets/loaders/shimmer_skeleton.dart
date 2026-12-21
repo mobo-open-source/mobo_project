@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
+/// Sweeps a light highlight across [child] on a repeating loop to give a skeleton loading effect.
+/// Paints with a ShaderMask, so the child's opaque pixels are replaced by the gradient.
 class Shimmer extends StatefulWidget {
   final Widget child;
+  /// Duration of one full sweep of the highlight.
   final Duration duration;
   const Shimmer({super.key, required this.child, this.duration = const Duration(milliseconds: 1200)});
 
@@ -56,6 +59,7 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
   }
 }
 
+/// Translates a gradient horizontally across its bounds by [slidePercent] (0 to 1) to animate the shimmer.
 class _SlidingGradientTransform extends GradientTransform {
   final double slidePercent;
   const _SlidingGradientTransform({required this.slidePercent});
@@ -66,6 +70,7 @@ class _SlidingGradientTransform extends GradientTransform {
   }
 }
 
+/// Rounded rectangle placeholder of fixed size that shimmers; used to stand in for content while loading.
 class SkeletonBox extends StatelessWidget {
   final double height;
   final double width;
@@ -89,6 +94,7 @@ class SkeletonBox extends StatelessWidget {
   }
 }
 
+/// Shimmering text-line placeholder, a [SkeletonBox] with a 6px radius (full width and 14px high by default).
 class SkeletonLine extends StatelessWidget {
   final double width;
   final double height;

@@ -9,10 +9,14 @@ import 'package:google_fonts/google_fonts.dart';
 ///   for kanban tiles — use a smaller [starSize] and [spacing] there.
 /// - When [label] is given, it is shown on the left and the stars on the right.
 class MoboPriorityField extends StatelessWidget {
+  /// Current priority: the number of filled stars (0 to [maxStars]).
   final int value;
+  /// Called with the new priority on tap. Stars are read-only when null.
   final ValueChanged<int>? onChanged;
+  /// Optional text shown on the left of the stars.
   final String? label;
   final bool isDark;
+  /// Number of stars shown.
   final int maxStars;
   final double starSize;
   final double spacing;
