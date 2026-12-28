@@ -1,11 +1,18 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 
 /// Centralized connectivity service to check device network status and real internet access.
 class ConnectivityService {
   ConnectivityService._();
+  /// The shared singleton instance.
   static final ConnectivityService instance = ConnectivityService._();
+
+  /// Test hook: when true, [ensureInternetOrThrow] and [ensureServerReachable]
+  /// pass without probing, so a sign-in can run against a fake server.
+  @visibleForTesting
+  static bool assumeReachableForTesting = false;
 
   final Connectivity _connectivity = Connectivity();
   final StreamController<bool> _internetController = StreamController<bool>.broadcast();
@@ -20,7 +27,12 @@ class ConnectivityService {
   /// Listen to current server reachability changes. Emits true when reachable, false otherwise.
   Stream<bool> get onServerChanged => _serverController.stream;
 
-  /// Start monitoring connectivity (idempotent)
+  /// Start monitoring connectivity.
+  ///
+  /// Probes internet and server reachability immediately and again whenever the
+  /// device's network type changes, publishing changes on [onInternetChanged] and
+  /// [onServerChanged]. Call it once at start-up: it does not guard against being
+  /// called twice, and each call registers another listener.
   void startMonitoring() {
     // Initial probe
     _probeInternet();
@@ -72,6 +84,9 @@ class ConnectivityService {
   }
 
   /// DNS probe to confirm real internet access. Optionally specify host for enterprise networks.
+  ///
+  /// Resolves [host] with a 3 second timeout; returns `false` on lookup failure
+  /// or timeout.
   Future<bool> hasInternetAccess({String host = 'example.com'}) async {
     try {
       final result = await InternetAddress.lookup(host).timeout(const Duration(seconds: 3));
@@ -85,6 +100,7 @@ class ConnectivityService {
 
   /// Ensures internet is reachable, else throws [NoInternetException].
   Future<void> ensureInternetOrThrow() async {
+    if (assumeReachableForTesting) return;
     final net = await isNetworkAvailable();
     if (!net) {
       throw NoInternetException('No network connection. Please check Wi‑Fi or mobile data.');
@@ -96,7 +112,11 @@ class ConnectivityService {
   }
 
   /// Ensures the specified server host is reachable via DNS.
+  ///
+  /// Throws [ServerUnreachableException] if the host of [serverUrl] cannot be
+  /// resolved within 3 seconds.
   Future<void> ensureServerReachable(String serverUrl) async {
+    if (assumeReachableForTesting) return;
     try {
       final uri = Uri.parse(serverUrl);
       final host = uri.host.isNotEmpty ? uri.host : serverUrl;
@@ -120,6 +140,8 @@ class ConnectivityService {
   bool get lastKnownServerReachable => _currentServerUrl == null ? true : _lastServerReachable;
 }
 
+/// Thrown when the device has no network connection, or has one without
+/// internet access.
 class NoInternetException implements Exception {
   final String message;
   NoInternetException(this.message);
@@ -127,6 +149,7 @@ class NoInternetException implements Exception {
   String toString() => 'NoInternetException: $message';
 }
 
+/// Thrown when the configured Odoo server host cannot be resolved or reached.
 class ServerUnreachableException implements Exception {
   final String message;
   ServerUnreachableException(this.message);

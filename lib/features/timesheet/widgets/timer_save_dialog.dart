@@ -273,6 +273,7 @@ Future<void> showTimerSwitchSaveDialog(
 
 // ── Minimum-duration warning ──────────────────────────────────────────────────
 
+/// Warning banner shown when the timer being replaced ran under one minute and will be saved as one minute.
 class _MinDurationWarning extends StatelessWidget {
   final bool isDark;
   final int seconds;
@@ -316,6 +317,7 @@ class _MinDurationWarning extends StatelessWidget {
 
 // ── Task switch flow widget ───────────────────────────────────────────────────
 
+/// Visual summary of the switch: the stopped task and its duration, then the new task being started.
 class _TaskSwitchFlow extends StatelessWidget {
   final bool isDark;
   final String stoppedLabel;
@@ -409,6 +411,7 @@ class _TaskSwitchFlow extends StatelessWidget {
   }
 }
 
+/// One row of [_TaskSwitchFlow] with an icon, label, optional badge and a status chip.
 class _TaskRow extends StatelessWidget {
   final bool isDark;
   final String label;
@@ -497,6 +500,7 @@ class _TaskRow extends StatelessWidget {
   }
 }
 
+/// Outlined "Discard & Switch" button for the timer switch dialog.
 class _DiscardButton extends StatelessWidget {
   final bool isDark;
   final VoidCallback? onPressed;

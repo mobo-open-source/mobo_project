@@ -17,7 +17,9 @@ import 'package:flutter/rendering.dart';
 /// the wrapper maps the white cards to a dark surface with a colour filter, and
 /// the bars use colours chosen to come out slightly lighter than the cards.
 class ShimmerLoading extends StatelessWidget {
+  /// Skeleton content built from static containers and [box] / [circle] placeholders.
   final Widget child;
+  /// Whether to render with the dark-mode colour treatment.
   final bool isDark;
 
   const ShimmerLoading({
@@ -649,6 +651,7 @@ class ShimmerLoading extends StatelessWidget {
 // Engine: shared animation (host/scope) + self-painting placeholder bars.
 // ─────────────────────────────────────────────────────────────────────────────
 
+/// Shares the skeleton's animation, brightness and bounding-box key with the placeholder bars below it.
 class _ShimmerScope extends InheritedWidget {
   final Animation<double> animation;
   final bool isDark;
@@ -756,6 +759,7 @@ class _ShimmerBar extends LeafRenderObjectWidget {
   }
 }
 
+/// Render object that paints one placeholder bar or circle with a gradient positioned from the skeleton's shared animation.
 class _RenderShimmerBar extends RenderBox {
   _RenderShimmerBar({
     required double? width,

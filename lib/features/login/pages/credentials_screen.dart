@@ -11,6 +11,7 @@ import '../../../core/shared/widgets/loaders/loading_widget.dart';
 import '../../../app/app_entry.dart';
 import '../../../core/routing/page_transition.dart';
 import '../providers/login_provider.dart';
+import '../services/odoo_server_database.dart';
 import 'reset_password_screen.dart';
 import 'login_layout.dart';
 import '../../../core/services/session_service.dart';
@@ -24,10 +25,18 @@ import 'two_factor_authentication.dart';
 
 /// Screen for entering user credentials (email/password) as the second step of the login flow.
 class CredentialsScreen extends StatefulWidget {
+  /// Odoo server URL chosen on the previous step.
   final String url;
+  /// Odoo database chosen on the previous step.
   final String database;
+  /// When true, the screen adds an account to an existing session instead of signing in.
   final bool isAddingAccount;
+  /// Username to prefill in the login field, if any.
   final String? prefilledUsername;
+
+  /// The server hides its database list and picks its own database, so
+  /// [database] is empty and the name is learnt while signing in.
+  final bool serverPicksDatabase;
 
   const CredentialsScreen({
     super.key,
@@ -35,6 +44,7 @@ class CredentialsScreen extends StatefulWidget {
     required this.database,
     this.isAddingAccount = false,
     this.prefilledUsername,
+    this.serverPicksDatabase = false,
   });
 
   @override
@@ -66,6 +76,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
     // Set the URL and database from the previous screen
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _provider.urlController.text = widget.url;
+      _provider.serverPicksDatabase = widget.serverPicksDatabase;
       _provider.setDatabase(widget.database);
 
       // Set prefilled username if provided
@@ -248,18 +259,42 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
       String serverUrl = widget.url.isNotEmpty
           ? widget.url
           : (current?.serverUrl ?? '');
-      String database = widget.database.isNotEmpty
+      // Learnt while signing in when the server picks its own database.
+      String database = widget.serverPicksDatabase
+          ? ''
+          : widget.database.isNotEmpty
           ? widget.database
           : (current?.database ?? '');
 
       // Ensure URL has scheme to avoid: Bad state: Cannot use origin without a scheme
       serverUrl = _ensureScheme(serverUrl);
 
-      if (serverUrl.isEmpty || database.isEmpty) {
+      if (serverUrl.isEmpty ||
+          (database.isEmpty && !widget.serverPicksDatabase)) {
         provider.errorMessage =
             'Server URL or Database is missing. Please go back and try again.';
         biometricContext.endAccountOperation('add_account');
         return false;
+      }
+
+      // A server that hides its database list names the database it picks
+      // only to a signed-in user, so the account signs in through Odoo's
+      // login form and that session is kept as the sign-in.
+      String? sessionId;
+      if (widget.serverPicksDatabase) {
+        try {
+          final signIn = await provider.signInOnServerDatabase(
+            serverUrl: serverUrl,
+            login: provider.emailController.text.trim(),
+            password: provider.passwordController.text,
+          );
+          database = signIn.database;
+          sessionId = signIn.sessionId;
+        } on ServerDatabaseSignInException catch (e) {
+          provider.errorMessage = e.message;
+          biometricContext.endAccountOperation('add_account');
+          return false;
+        }
       }
       // Authenticate with the new credentials
       final newSession = await OdooSessionManager.authenticate(
@@ -267,6 +302,7 @@ class _CredentialsScreenState extends State<CredentialsScreen> {
         database: database,
         username: provider.emailController.text.trim(),
         password: provider.passwordController.text,
+        sessionId: sessionId,
       );
 
       if (newSession == null) {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
-/// Reusable pagination controls matching mobo_crm reference exactly.
+/// Reusable pagination controls for paged lists.
 ///
 /// Sizes (from reference):
 /// - Pill: padding horizontal 10, vertical 5 · borderRadius 20 · fontSize 13
@@ -10,10 +10,13 @@ import 'package:hugeicons/hugeicons.dart';
 /// - Active icon color: isDark → white, light → grey[700]
 /// - Disabled icon color: grey[400]
 class PaginationControls extends StatelessWidget {
+  /// Whether the previous-page arrow is enabled; otherwise it is shown dimmed.
   final bool canGoToPreviousPage;
+  /// Whether the next-page arrow is enabled; otherwise it is shown dimmed.
   final bool canGoToNextPage;
   final VoidCallback onPreviousPage;
   final VoidCallback onNextPage;
+  /// Text shown in the counter pill, for example the visible record range.
   final String paginationText;
   final bool isDark;
 

@@ -2,9 +2,14 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:mobo_project/core/widgets/mobo_back_button.dart';
 
+/// Full-screen image viewer with pinch-to-zoom and double-tap to toggle a 2.5x zoom.
+/// The app bar shows [imageName] if given, otherwise [title], otherwise 'Image'.
 class FullImageScreen extends StatefulWidget {
+  /// Raw encoded image bytes to display.
   final Uint8List imageBytes;
+  /// Secondary heading; shown under [imageName] when the two differ.
   final String? title;
+  /// File name shown as the main app bar title when provided.
   final String? imageName;
 
   const FullImageScreen({

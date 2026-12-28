@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 
-// Status palette (source: sales-app quotation/invoice list screens —
-// Flutter Material defaults, do NOT swap for custom hex).
+// Status palette (Flutter Material defaults).
+/// Green for completed or paid states (done, sale, paid, in_payment).
 const statusGreen  = Colors.green;  // #4CAF50 — done / sale / paid / in_payment
+/// Blue for in-progress states (assigned, sent, posted).
 const statusBlue   = Colors.blue;   // #2196F3 — assigned / sent
+/// Orange for waiting or partial states.
 const statusOrange = Colors.orange; // #FF9800 — waiting / confirmed / partial
+/// Red for cancelled states.
 const statusRed    = Colors.red;    // #F44336 — cancel
+/// Grey for draft, expired, blocked and unknown states (the fallback).
 const statusGrey   = Colors.grey;   // #9E9E9E — draft / expired / blocked / fallback
+/// Purple for the invoice 'reversed' state.
 const statusPurple = Colors.purple; // #9C27B0 — payment reversed (invoice-only)
+/// Amber for the invoice 'invoicing_legacy' state.
 const statusAmber  = Colors.amber;  // #FFC107 — payment invoicing_legacy (invoice-only)
 
 /// Reusable status badge widget for displaying states with colors.
@@ -15,7 +21,9 @@ const statusAmber  = Colors.amber;  // #FFC107 — payment invoicing_legacy (inv
 /// Dark: background = white at 15% alpha, text = white, bold.
 /// Shape: pill, radius 12, padding horizontal 9 / vertical 4, font size 11.
 class StatusBadge extends StatelessWidget {
+  /// Raw state value. Used as the label with a grey colour when no [style] is supplied.
   final String status;
+  /// Label, colour and optional icon to render; falls back to [status] in grey when null.
   final StatusBadgeStyle? style;
 
   const StatusBadge({
@@ -24,12 +32,15 @@ class StatusBadge extends StatelessWidget {
     this.style,
   });
 
+  /// Badge for a stock transfer state (done, assigned, waiting/confirmed, cancel, draft).
   factory StatusBadge.transfer(String state) =>
       StatusBadge(status: state, style: _getTransferStyle(state));
 
+  /// Badge for an order state (sale/done, sent, cancel, draft).
   factory StatusBadge.order(String state) =>
       StatusBadge(status: state, style: _getOrderStyle(state));
 
+  /// Badge for an invoice or payment state (paid, posted, partial, reversed, legacy, cancel, draft).
   factory StatusBadge.invoice(String state) =>
       StatusBadge(status: state, style: _getInvoiceStyle(state));
 
@@ -133,6 +144,7 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
+/// Display data for a [StatusBadge]: the text [label], its [color] and an optional leading [icon].
 class StatusBadgeStyle {
   final String label;
   final Color color;

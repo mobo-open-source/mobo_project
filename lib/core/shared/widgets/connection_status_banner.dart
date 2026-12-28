@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../services/connectivity_service.dart';
 
+/// Slim 22px banner that appears only when the device is offline or the Odoo server is
+/// unreachable, driven by the [ConnectivityService] streams. Collapses to nothing when all is well.
 class ConnectionStatusBanner extends StatefulWidget implements PreferredSizeWidget {
   const ConnectionStatusBanner({super.key});
 

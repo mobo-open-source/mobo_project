@@ -13,6 +13,7 @@ import 'package:hugeicons/hugeicons.dart';
 /// - Gap between icon and label: SizedBox(width: 5)
 /// - Label maxWidth: 90 with ellipsis overflow
 class GroupByPill extends StatelessWidget {
+  /// Name of the active group-by field.
   final String label;
   final bool isDark;
 

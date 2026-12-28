@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+/// Selects which artwork [EmptyStateIllustration] draws.
 enum EmptyStateKind {
   /// Card with a thumbnail and three short text lines (a task row).
   tasks,
@@ -14,7 +15,9 @@ enum EmptyStateKind {
 /// Scales to the width it is given (up to [maxWidth]).
 class EmptyStateIllustration extends StatelessWidget {
   final EmptyStateKind kind;
+  /// HugeIcons icon data drawn as a small badge inside the artwork.
   final List<List<dynamic>> icon;
+  /// Upper bound for the illustration width; the width is 30% of the available width, clamped between 80 and this value.
   final double maxWidth;
 
   const EmptyStateIllustration({
@@ -36,6 +39,7 @@ class EmptyStateIllustration extends StatelessWidget {
   }
 }
 
+/// Paints the layered-card artwork for [EmptyStateIllustration] at a given width [w].
 class _Art extends StatelessWidget {
   final EmptyStateKind kind;
   final List<List<dynamic>> icon;

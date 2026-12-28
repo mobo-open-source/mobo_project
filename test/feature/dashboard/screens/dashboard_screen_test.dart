@@ -4,15 +4,15 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mobo_project/feature/dashboard/screens/dashboard_screen.dart';
-import 'package:mobo_project/feature/project/model/project_model.dart';
-import 'package:mobo_project/feature/project/provider/project_provider.dart';
-import 'package:mobo_project/feature/project/provider/task_provider.dart';
-import 'package:mobo_project/feature/timesheet/provider/timesheet_provider.dart';
-import 'package:mobo_project/base_app/features/profile/providers/profile_provider.dart';
+import 'package:mobo_project/features/dashboard/screens/dashboard_screen.dart';
+import 'package:mobo_project/features/project/model/project_model.dart';
+import 'package:mobo_project/features/project/provider/project_provider.dart';
+import 'package:mobo_project/features/project/provider/task_provider.dart';
+import 'package:mobo_project/features/timesheet/provider/timesheet_provider.dart';
+import 'package:mobo_project/features/profile/providers/profile_provider.dart';
 import 'package:mobo_project/core/providers/main_navigation_provider.dart';
-import 'package:mobo_project/base_app/features/company/providers/company_provider.dart';
-import 'package:mobo_project/base_app/core/services/session_service.dart';
+import 'package:mobo_project/features/company/providers/company_provider.dart';
+import 'package:mobo_project/core/services/session_service.dart';
 
 @GenerateNiceMocks([
   MockSpec<ProjectProvider>(),

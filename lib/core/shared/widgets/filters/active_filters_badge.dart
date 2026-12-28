@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Active filter count badge matching mobo_crm reference exactly.
+/// Active filter count badge for filter bars.
 ///
 /// Sizes (from reference):
 /// - Pill padding: horizontal 10, vertical 5 · borderRadius 20
@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 /// - Gap between count and label: SizedBox(width: 5)
 /// - No filters text: fontSize 12.5, Colors.grey[700], FontWeight.w500
 class ActiveFiltersBadge extends StatelessWidget {
+  /// Number of active filters. When 0 a plain 'No filters applied' text is shown instead of the pill.
   final int count;
   final bool isDark;
 

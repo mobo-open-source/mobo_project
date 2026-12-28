@@ -39,6 +39,7 @@ class DurationPickerSheet {
   }
 }
 
+/// Modal bottom sheet body for [DurationPickerSheet]; resolves to an (hours, minutes) record.
 class _DurationPickerSheetWidget extends StatefulWidget {
   final int initialHour;
   final int initialMinute;

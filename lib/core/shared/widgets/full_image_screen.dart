@@ -1,8 +1,12 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
+/// Full-screen, pinch-to-zoom viewer for an image held in memory (zoom 0.5x to 4x).
+/// Pushed as a route; the close button pops it.
 class FullImageScreen extends StatelessWidget {
+  /// Raw encoded image bytes to display.
   final Uint8List imageBytes;
+  /// App bar title shown above the image.
   final String title;
 
   const FullImageScreen({

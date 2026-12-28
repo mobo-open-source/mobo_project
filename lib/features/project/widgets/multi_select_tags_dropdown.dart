@@ -4,14 +4,21 @@ import 'package:dropdown_search/dropdown_search.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobo_project/core/config/app_colors.dart';
 
+/// Searchable multi-select dropdown that displays the chosen items (maps with
+/// `name`) as removable chips. Used for picking task tags.
 class MultiSelectTagsDropdown extends StatefulWidget {
+  /// All selectable items; each map needs a `name` key.
   final List<Map<String, dynamic>> items;
+  /// Items that are selected initially; re-applied when the list instance changes.
   final List<Map<String, dynamic>> initialValue;
+  /// Called with the full list of selected items whenever the selection changes.
   final void Function(List<Map<String, dynamic>>) onSelectionChanged;
   final String hintText;
   final String title;
   final String? label;
+  /// Forces dark or light styling; follows the theme when null.
   final bool? isDark;
+  /// Whether the field is marked as required.
   final bool isRequired;
 
   const MultiSelectTagsDropdown({

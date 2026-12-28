@@ -8,6 +8,7 @@ import 'package:mobo_project/core/shared/widgets/shimmer_loading.dart';
 import '../provider/timesheet_provider.dart';
 import '../model/timesheet_model.dart';
 
+/// Time summary with Daily and Weekly tabs showing hours logged against daily and weekly targets.
 class TimesheetSummaryScreen extends StatefulWidget {
   const TimesheetSummaryScreen({super.key});
 
@@ -15,6 +16,7 @@ class TimesheetSummaryScreen extends StatefulWidget {
   State<TimesheetSummaryScreen> createState() => _TimesheetSummaryScreenState();
 }
 
+/// State for [TimesheetSummaryScreen]; owns the tab controller and the 8h daily / 40h weekly targets.
 class _TimesheetSummaryScreenState extends State<TimesheetSummaryScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;

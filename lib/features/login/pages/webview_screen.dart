@@ -14,7 +14,9 @@ import 'dart:async';
 /// - Back and forward navigation
 /// - Error handling UI
 class WebViewScreen extends StatefulWidget {
+  /// URL of the page to load.
   final String url;
+  /// Title shown in the app bar.
   final String title;
 
   const WebViewScreen({super.key, required this.url, required this.title});

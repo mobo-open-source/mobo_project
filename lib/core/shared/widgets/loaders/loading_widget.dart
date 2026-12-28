@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
-/// A shared, flexible loading widget inspired by the loading patterns used in sales_app1.
+/// A shared, flexible loading widget.
 ///
 /// Features:
 /// - Optional message text
@@ -136,6 +136,7 @@ class LoadingWidget extends StatelessWidget {
 }
 
 /// Supported animation variants for LoadingWidget
+/// Supported animation variants for [LoadingWidget]: staggered dots or four rotating dots.
 enum LoadingVariant {
   staggeredDots,
   fourRotatingDots,

@@ -24,6 +24,8 @@ import 'package:mobo_project/core/shared/widgets/mobo_search_bar.dart';
 import 'package:mobo_project/core/shared/widgets/filters/active_filters_badge.dart';
 import 'package:mobo_project/core/shared/widgets/filters/group_by_pill.dart';
 
+/// Main "Projects" screen: a searchable, filterable and groupable paged list of
+/// projects loaded through [ProjectProvider]. Opening a project shows its tasks.
 class ProjectListScreen extends StatefulWidget {
   const ProjectListScreen({super.key});
 

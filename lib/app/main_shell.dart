@@ -13,7 +13,14 @@ import '../core/shared/widgets/global_network_banner.dart';
 import '../features/project/provider/project_provider.dart';
 import '../features/project/provider/task_provider.dart';
 import '../features/timesheet/provider/timesheet_provider.dart';
+import '../core/shared/widgets/dialogs/app_update_alert.dart';
 
+/// Main scaffold with the snake-style bottom navigation bar, the network banner
+/// and an [IndexedStack] of the Dashboard, Projects, Tasks and Timesheets screens
+/// (kept alive between tab switches). Tapping the active tab refreshes it, and
+/// the providers are refreshed when the app resumes. Note that
+/// `core/screens/bottom_navigation_bar.dart` declares a different widget with the
+/// same name.
 class BottomNavig extends StatefulWidget {
   const BottomNavig({super.key});
 
@@ -108,65 +115,69 @@ class _BottomNavigState extends State<BottomNavig> with WidgetsBindingObserver {
     // for same-tab detection — use _selectedIndex instead.
     context.watch<MainNavigationProvider>();
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-        if (_selectedIndex != 0) {
-          setState(() => _selectedIndex = 0);
-          context.read<MainNavigationProvider>().setIndex(0);
-        }
-      },
-      child: Scaffold(
-        body: IndexedStack(
-          index: _selectedIndex,
-          children: _screens,
-        ),
-        bottomNavigationBar: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const GlobalNetworkBanner(),
-            SnakeNavigationBar.color(
-              backgroundColor: isDark ? ColorConstants.grey900 : ColorConstants.mainWhite,
-              unselectedItemColor: isDark ? ColorConstants.mainGrey : Colors.black,
-              selectedItemColor: ColorConstants.primaryRed,
-              snakeViewColor: ColorConstants.primaryRed,
-              showSelectedLabels: true,
-              currentIndex: _selectedIndex,
-              showUnselectedLabels: true,
-              onTap: (value) {
-                if (_selectedIndex == value) {
-                  // Same tab tapped — refresh the active page.
-                  // Uses local _selectedIndex (never stale) not the provider.
-                  _refreshCurrentTab(value);
-                } else {
-                  setState(() => _selectedIndex = value);
-                  context.read<MainNavigationProvider>().setIndex(value);
-                }
-              },
-              snakeShape: SnakeShape.indicator,
-              height: 75,
-              unselectedLabelStyle: GoogleFonts.montserrat(),
-              items: const [
-                BottomNavigationBarItem(
-                  icon: HugeIcon(icon: HugeIcons.strokeRoundedDashboardSquare01),
-                  label: 'Dashboard',
-                ),
-                BottomNavigationBarItem(
-                  icon: HugeIcon(icon: HugeIcons.strokeRoundedFolder01),
-                  label: 'Projects',
-                ),
-                BottomNavigationBarItem(
-                  icon: HugeIcon(icon: HugeIcons.strokeRoundedTask01),
-                  label: 'Tasks',
-                ),
-                BottomNavigationBarItem(
-                  icon: HugeIcon(icon: HugeIcons.strokeRoundedClock01),
-                  label: 'Timesheets',
-                ),
-              ],
-            ),
-          ],
+    // The update check sits on this screen: it is reached only after sign-in
+    // and the app lock, so the dialog never covers either.
+    return AppUpdateAlert(
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, result) {
+          if (didPop) return;
+          if (_selectedIndex != 0) {
+            setState(() => _selectedIndex = 0);
+            context.read<MainNavigationProvider>().setIndex(0);
+          }
+        },
+        child: Scaffold(
+          body: IndexedStack(
+            index: _selectedIndex,
+            children: _screens,
+          ),
+          bottomNavigationBar: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const GlobalNetworkBanner(),
+              SnakeNavigationBar.color(
+                backgroundColor: isDark ? ColorConstants.grey900 : ColorConstants.mainWhite,
+                unselectedItemColor: isDark ? ColorConstants.mainGrey : Colors.black,
+                selectedItemColor: ColorConstants.primaryRed,
+                snakeViewColor: ColorConstants.primaryRed,
+                showSelectedLabels: true,
+                currentIndex: _selectedIndex,
+                showUnselectedLabels: true,
+                onTap: (value) {
+                  if (_selectedIndex == value) {
+                    // Same tab tapped — refresh the active page.
+                    // Uses local _selectedIndex (never stale) not the provider.
+                    _refreshCurrentTab(value);
+                  } else {
+                    setState(() => _selectedIndex = value);
+                    context.read<MainNavigationProvider>().setIndex(value);
+                  }
+                },
+                snakeShape: SnakeShape.indicator,
+                height: 75,
+                unselectedLabelStyle: GoogleFonts.montserrat(),
+                items: const [
+                  BottomNavigationBarItem(
+                    icon: HugeIcon(icon: HugeIcons.strokeRoundedDashboardSquare01),
+                    label: 'Dashboard',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: HugeIcon(icon: HugeIcons.strokeRoundedFolder01),
+                    label: 'Projects',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: HugeIcon(icon: HugeIcons.strokeRoundedTask01),
+                    label: 'Tasks',
+                  ),
+                  BottomNavigationBarItem(
+                    icon: HugeIcon(icon: HugeIcons.strokeRoundedClock01),
+                    label: 'Timesheets',
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

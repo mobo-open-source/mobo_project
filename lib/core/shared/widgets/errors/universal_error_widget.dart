@@ -4,8 +4,11 @@ import '../../../services/error_manager.dart';
 
 /// Universal error display widget that uses ErrorManager for consistent error handling
 class UniversalErrorWidget extends StatelessWidget {
+  /// The raw error or exception; classified through [ErrorManager.analyzeError] to pick the title, message and animation.
   final Object error;
+  /// Called when the retry button is tapped, if shown.
   final VoidCallback? onRetry;
+  /// Called when the contact-support button is tapped, if shown.
   final VoidCallback? onContactSupport;
 
   const UniversalErrorWidget({

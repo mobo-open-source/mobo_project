@@ -6,8 +6,13 @@ import 'package:provider/provider.dart';
 import 'package:mobo_project/core/utils/color_constants.dart';
 import '../provider/task_provider.dart';
 
+/// Chatter ("Collaboration") section showing the messages of an Odoo record and a
+/// box to post a new message or internal note. Messages are loaded and posted
+/// through [TaskProvider].
 class ChatterWidget extends StatefulWidget {
+  /// Id of the record whose messages are shown.
   final int resId;
+  /// Odoo model of the record, `project.task` by default.
   final String model;
 
   const ChatterWidget({super.key, required this.resId, this.model = 'project.task'});

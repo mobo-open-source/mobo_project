@@ -1,6 +1,8 @@
+/// A single timesheet line (Odoo `account.analytic.line`), either synced from the server
+/// or held locally as a pending offline entry.
 class TimesheetModel {
-  /// Formats decimal hours as "Xh Ym" (matching the mobo field service app's
-  /// duration display convention) — rounds total minutes first so a value
+  /// Formats decimal hours as "Xh Ym" (the app's duration
+  /// display convention) — rounds total minutes first so a value
   /// like 1.9917h reads "2h" instead of "1h 60m".
   static String formatHours(double hours) {
     final totalMinutes = (hours * 60).round();
@@ -11,29 +13,41 @@ class TimesheetModel {
     return '${h}h ${m}m';
   }
 
+  /// Odoo record id; 0 for entries that only exist locally.
   final int id;
+  /// Description of the work done.
   final String name;
+  /// Odoo id of the related project.
   final int? projectId;
   final String? projectName;
+  /// Odoo id of the related task, if any.
   final int? taskId;
   final String? taskName;
+  /// Odoo id of the user (employee) who logged the time.
   final int? userId;
   final String? userName;
+  /// Date the time was logged for.
   final DateTime date;
+  /// Duration in decimal hours.
   final double unitAmount;
+  /// Analytic account id as a string, or null when unset.
   final String? accountId;
   final String? partnerName;
 
   // GPS location fields
+  /// Latitude captured when the timer was started, if GPS tracking was available.
   final double? latitude;
   final double? longitude;
   final String? locationAddress;
 
   // Offline sync fields
+  /// Whether the entry exists on the Odoo server; false for pending offline entries.
   final bool isSynced;
+  /// Client-generated id used to track a pending offline entry until it is synced.
   final String? localId;
 
   // Odoo 18 Read-only status
+  /// Value of Odoo's `readonly_timesheet` flag; when true the line cannot be edited.
   final bool readonlyTimesheet;
 
   // Odoo selection status: 'ongoing' or 'completed' (required on the model)
@@ -61,13 +75,17 @@ class TimesheetModel {
     this.status = 'ongoing',
   });
 
+  /// Display labels for the supported [status] values.
   static const Map<String, String> statusLabels = {
     'ongoing': 'Ongoing',
     'completed': 'Completed',
   };
 
+  /// Display label for [status], falling back to 'Ongoing'.
   String get statusLabel => statusLabels[status] ?? 'Ongoing';
 
+  /// Builds a model from an Odoo `read`/`search_read` record, unpacking many2one
+  /// `[id, name]` pairs.
   factory TimesheetModel.fromOdoo(Map<String, dynamic> json) {
     return TimesheetModel(
       id: json['id'],
@@ -102,6 +120,7 @@ class TimesheetModel {
     );
   }
 
+  /// Rebuilds a model from the map produced by [toJson] (local storage format).
   factory TimesheetModel.fromLocalJson(Map<String, dynamic> json) {
     return TimesheetModel(
       id: json['id'] ?? 0,
@@ -124,6 +143,7 @@ class TimesheetModel {
     );
   }
 
+  /// Serializes the model for local storage (used for pending offline entries).
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -146,6 +166,7 @@ class TimesheetModel {
     };
   }
 
+  /// Returns a copy with the given fields replaced.
   TimesheetModel copyWith({
     int? id,
     String? name,

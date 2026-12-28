@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+/// Full-area error placeholder for connection problems, with an icon, message and an optional Retry button.
 class ConnectionStatusWidget extends StatelessWidget {
+  /// When true shows the 'Server Unreachable' variant, otherwise the generic 'Connection Error' variant.
   final bool serverUnreachable;
+  /// Called when Retry is tapped. The button is hidden when null.
   final VoidCallback? onRetry;
+  /// Overrides the default body message.
   final String? customMessage;
 
   const ConnectionStatusWidget({

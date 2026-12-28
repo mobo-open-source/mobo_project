@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
+/// Layout of the placeholder rows built by [ListShimmer]. The list builders currently
+/// specialise only [product] and [simple]; every other value renders the standard row.
 enum ShimmerType {
   standard,
   simple,
@@ -11,7 +13,10 @@ enum ShimmerType {
   form,
 }
 
+/// Factory of shimmer skeletons that mimic list rows (standard, compact and product)
+/// and grouped lists, shown while data loads.
 class ListShimmer {
+  /// Build the standard list item shimmer (a card-style row).
   static Widget buildListItemShimmer(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final base = isDark ? Colors.grey[800]! : Colors.grey[300]!;

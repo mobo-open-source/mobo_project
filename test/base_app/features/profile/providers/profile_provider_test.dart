@@ -5,10 +5,10 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:mobo_project/base_app/features/profile/providers/profile_provider.dart';
-import 'package:mobo_project/base_app/core/services/odoo_session_manager.dart';
+import 'package:mobo_project/features/profile/providers/profile_provider.dart';
+import 'package:mobo_project/core/services/odoo_session_manager.dart';
 import 'package:odoo_rpc/odoo_rpc.dart';
-import 'package:mobo_project/base_app/core/models/appsession.dart';
+import 'package:mobo_project/core/models/appsession.dart';
 
 @GenerateNiceMocks([
   MockSpec<OdooSessionManager>(),

@@ -4,13 +4,18 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:mobo_project/core/widgets/odoo_avatar_widget.dart';
 
+/// Card showing the user's avatar, name, email and optional job title, with an optional camera button to change the photo.
 class ProfileHeaderCard extends StatelessWidget {
   final String name;
   final String email;
   final String? jobFunction;
+  /// Avatar image bytes; a placeholder is shown when null.
   final Uint8List? avatar;
+  /// Called when the camera button is tapped.
   final VoidCallback? onCameraPressed;
+  /// Called when the card is tapped.
   final VoidCallback? onTap;
+  /// Whether to show the camera button.
   final bool showCameraButton;
 
   const ProfileHeaderCard({

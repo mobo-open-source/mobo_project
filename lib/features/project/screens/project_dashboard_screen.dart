@@ -8,7 +8,10 @@ import 'package:mobo_project/core/widgets/mobo_back_button.dart';
 import '../model/project_model.dart';
 import '../provider/task_provider.dart';
 
+/// Per-project dashboard showing completion progress, overdue tasks and a
+/// breakdown of tasks by stage, computed from the project's tasks.
 class ProjectDashboardScreen extends StatefulWidget {
+  /// Project the dashboard is built for.
   final ProjectModel project;
 
   const ProjectDashboardScreen({super.key, required this.project});

@@ -4,10 +4,14 @@ import 'package:intl/intl.dart';
 import '../../../core/config/app_colors.dart' as AppTheme;
 import '../model/task_model.dart';
 
+/// List row for a task showing its name, project, assignee, creation date and state badge.
 class TaskListTile extends StatelessWidget {
   final TaskModel task;
+  /// Called when the tile is tapped.
   final VoidCallback onTap;
+  /// Called when "Delete" is chosen from the action menu (shown only when [isAdmin] is true).
   final VoidCallback? onDelete;
+  /// Whether to show the action menu with the delete option.
   final bool isAdmin;
 
   const TaskListTile({

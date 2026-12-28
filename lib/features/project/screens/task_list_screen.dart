@@ -31,6 +31,8 @@ import 'package:mobo_project/core/shared/widgets/filters/active_filters_badge.da
 import 'package:mobo_project/core/shared/widgets/filters/group_by_pill.dart';
 import 'package:mobo_project/core/shared/widgets/pagination/pagination_controls.dart';
 
+/// Main "Tasks" screen: tasks across all projects with My Tasks / Sub Tasks tabs,
+/// search, filters, group-by, pagination and a kanban/list toggle.
 class TaskListScreen extends StatefulWidget {
   const TaskListScreen({super.key});
 
@@ -1522,9 +1524,14 @@ class _TaskListScreenState extends State<TaskListScreen> with WidgetsBindingObse
   }
 }
 
+/// Describes how tasks are split into kanban columns for a group-by choice: the
+/// column definitions plus functions mapping a task to its column.
 class KanbanGroupConfig {
+  /// Column definitions, each with an `id` and `name`.
   final List<Map<String, dynamic>> stages;
+  /// Returns the id of the column a task belongs to.
   final int Function(TaskModel) getStageId;
+  /// Returns the name of the column a task belongs to.
   final String Function(TaskModel) getStageName;
 
   KanbanGroupConfig({

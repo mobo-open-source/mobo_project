@@ -6,6 +6,11 @@ import 'package:mobo_project/core/utils/global_keys.dart';
 import 'package:mobo_project/core/widgets/rating_dialog.dart';
 import 'package:mobo_project/core/shared/widgets/snackbars/custom_snackbar.dart';
 
+/// Decides when to ask the user to rate the app, and handles the follow-up.
+///
+/// Usage counters and cool-down dates are kept in [SharedPreferences]. A review
+/// is requested once any of these holds: 5 app opens, 5 significant events, or 5
+/// days since first launch (unless postponed or permanently declined).
 class ReviewService {
   static final ReviewService _instance = ReviewService._internal();
   factory ReviewService() => _instance;
@@ -26,6 +31,8 @@ class ReviewService {
 
   bool _wasRequestedThisRun = false;
 
+  /// Records an app launch: stores the first-launch date once and increments the
+  /// open counter.
   Future<void> trackAppOpen() async {
     final prefs = await SharedPreferences.getInstance();
     
@@ -40,6 +47,8 @@ class ReviewService {
     await prefs.setInt(_keyOpenCount, currentOpens);
   }
 
+  /// Increments the counter of significant user actions that count towards
+  /// showing the rating prompt.
   Future<void> trackSignificantEvent() async {
     final prefs = await SharedPreferences.getInstance();
     
@@ -106,7 +115,12 @@ class ReviewService {
     await prefs.setInt(_keyNextAllowedDate, nextAllowedDate.millisecondsSinceEpoch);
   }
 
-  /// Track app open and show dialog if criteria met
+  /// Shows the rating dialog if the prompt criteria are met.
+  ///
+  /// Does nothing if the user chose never to be asked again, the postpone date
+  /// has not passed, in-app review is unavailable, the dialog was already shown
+  /// in this run, or [context] is no longer mounted. This does not update the
+  /// counters; see [trackAppOpen] and [trackSignificantEvent].
   Future<void> checkAndShowRating(BuildContext context) async {
      final prefs = await SharedPreferences.getInstance();
      if (context.mounted) {
@@ -116,6 +130,9 @@ class ReviewService {
 
   /// Force a review request. If the native dialog is suppressed by Google Play 
   /// (due to quotas), it will fall back to opening the Store Listing directly.
+  ///
+  /// Side effects: postpones further prompts for 30 days and shows an info
+  /// snackbar on the root navigator's context.
   Future<void> forceRequestReview() async {
     final ctx = navigatorKey.currentContext;
     // Update next allowed date to enforce cooldown period
@@ -148,7 +165,10 @@ class ReviewService {
     }
   }
 
-  /// Send email feedback for low ratings (1-3 stars)
+  /// Send email feedback for low ratings (1-3 stars).
+  ///
+  /// Opens the device mail app with a pre-filled subject and body containing
+  /// [rating] and [comment]. Does nothing if no mail app can handle the link.
   Future<void> sendEmailFeedback(double rating, String comment) async {
     try {
       final Uri emailLaunchUri = Uri(
@@ -168,6 +188,7 @@ class ReviewService {
     }
   }
 
+  /// Encodes [params] as a percent-encoded `key=value&...` query string.
   String? encodeQueryParameters(Map<String, String> params) {
     return params.entries
         .map((MapEntry<String, String> e) =>

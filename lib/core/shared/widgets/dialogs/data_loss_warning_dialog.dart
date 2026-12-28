@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+/// Warning dialog asking the user to confirm leaving a screen with unsaved changes.
+/// Pops `true` and then runs [onConfirm] on the confirm button; the cancel button runs [onCancel] or pops `false`.
 class DataLossWarningDialog extends StatelessWidget {
   final String title;
   final String message;
+  /// Called after the dialog is popped with `true` when the user confirms.
   final VoidCallback onConfirm;
+  /// Called when the user cancels; defaults to popping the dialog with `false`.
   final VoidCallback? onCancel;
   final String confirmText;
   final String cancelText;
@@ -132,6 +136,7 @@ class DataLossWarningDialog extends StatelessWidget {
     );
   }
 
+  /// Shows the dialog (not dismissible by tapping outside). Resolves to `true` if the user confirmed, `false` if they cancelled.
   static Future<bool?> show({
     required BuildContext context,
     required String title,

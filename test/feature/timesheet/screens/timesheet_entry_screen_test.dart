@@ -4,12 +4,12 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:mobo_project/feature/timesheet/screens/timesheet_entry_screen.dart';
-import 'package:mobo_project/feature/timesheet/provider/timesheet_provider.dart';
-import 'package:mobo_project/feature/project/provider/project_provider.dart';
-import 'package:mobo_project/feature/project/provider/task_provider.dart';
-import 'package:mobo_project/feature/project/model/project_model.dart';
+import 'package:mobo_project/core/widgets/mobo_button.dart';
+import 'package:mobo_project/features/timesheet/screens/timesheet_entry_screen.dart';
+import 'package:mobo_project/features/timesheet/provider/timesheet_provider.dart';
+import 'package:mobo_project/features/project/provider/project_provider.dart';
+import 'package:mobo_project/features/project/provider/task_provider.dart';
+import 'package:mobo_project/features/project/model/project_model.dart';
 
 @GenerateNiceMocks([
   MockSpec<TimesheetProvider>(),
@@ -40,16 +40,20 @@ void main() {
         .thenAnswer((_) async => []);
   });
 
-  Widget createWidgetUnderTest() {
+  // dropdown_search puts each option's content under an IgnorePointer inside
+  // its own InkWell, so taps go to that InkWell.
+  Finder projectOption(String name) => find
+      .ancestor(of: find.text(name).last, matching: find.byType(InkWell))
+      .first;
+
+  Widget createWidgetUnderTest({Widget home = const TimesheetEntryScreen()}) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<TimesheetProvider>.value(value: mockTimesheetProvider),
         ChangeNotifierProvider<ProjectProvider>.value(value: mockProjectProvider),
         ChangeNotifierProvider<TaskProvider>.value(value: mockTaskProvider),
       ],
-      child: const MaterialApp(
-        home: TimesheetEntryScreen(),
-      ),
+      child: MaterialApp(home: home),
     );
   }
 
@@ -59,11 +63,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Add Timesheet'), findsOneWidget);
-    expect(find.text('Select Project'), findsOneWidget);
-    expect(find.text('Select Task'), findsOneWidget);
-    expect(find.text('Hours'), findsOneWidget);
-    expect(find.text('What did you work on?'), findsOneWidget);
-    expect(find.text('LOG TIME'), findsOneWidget);
+    expect(find.text('Select project'), findsOneWidget);
+    expect(find.text('Select task'), findsOneWidget);
+    // Required fields: the label carries the red " *" marker.
+    expect(find.text('Hours *'), findsOneWidget);
+    expect(find.text('What did you work on? *'), findsOneWidget);
+    expect(find.text('Log Time'), findsOneWidget);
   });
 
   testWidgets('Selecting a project triggers task loading', (WidgetTester tester) async {
@@ -76,29 +81,46 @@ void main() {
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
 
-    // Open dropdown - find the one below the label
-    await tester.tap(find.byType(DropdownButton2<int>).first);
+    // Open the project dropdown
+    await tester.tap(find.text('Select project'));
     await tester.pumpAndSettle();
 
     // Select project - the last one is the one in the menu
-    await tester.tap(find.text('Project A').last);
+    await tester.tap(projectOption('Project A'));
     await tester.pumpAndSettle();
 
     verify(mockTaskProvider.fetchTasksForLookup(1)).called(1);
   });
 
-  testWidgets('Validation shows error when required fields are missing', (WidgetTester tester) async {
+  testWidgets('Log Time stays disabled while required fields are missing', (
+    WidgetTester tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(1080, 2400));
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
 
-    final button = find.text('LOG TIME');
+    expect(
+      tester.widget<MoboButton>(find.byType(MoboButton)).onPressed,
+      isNull,
+    );
+
+    final button = find.text('Log Time');
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();
 
-    // SnackBar should appear if project is missing
-    expect(find.text('Please fill all required fields'), findsOneWidget);
+    verifyNever(
+      mockTimesheetProvider.quickLog(
+        projectId: anyNamed('projectId'),
+        taskId: anyNamed('taskId'),
+        hours: anyNamed('hours'),
+        description: anyNamed('description'),
+        projectName: anyNamed('projectName'),
+        taskName: anyNamed('taskName'),
+        date: anyNamed('date'),
+        status: anyNamed('status'),
+      ),
+    );
   });
 
   testWidgets('Successful log calls quickLog and pops screen', (WidgetTester tester) async {
@@ -116,23 +138,41 @@ void main() {
       taskName: anyNamed('taskName'),
       date: anyNamed('date'),
     )).thenAnswer((_) async => true);
+    when(
+      mockTimesheetProvider.lastSaveResult,
+    ).thenReturn(const TimesheetSaveResult(TimesheetSaveStatus.saved));
 
-    await tester.pumpWidget(createWidgetUnderTest());
+    // Open the screen from another route so its closing pop can be checked.
+    await tester.pumpWidget(createWidgetUnderTest(home: const _Launcher()));
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
     // Select project
-    await tester.tap(find.byType(DropdownButton2<int>).first);
+    await tester.tap(find.text('Select project'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Project A').last);
+    await tester.tap(projectOption('Project A'));
     await tester.pumpAndSettle();
 
-    // Enter hours
-    await tester.enterText(find.byType(TextFormField).first, '2.5');
-    
+    // Enter hours: the field opens the duration picker; type 2h 30m in its
+    // Custom mode.
+    await tester.tap(find.byType(TextFormField).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Custom'));
+    await tester.pumpAndSettle();
+    final pickerFields = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(pickerFields.at(0), '2');
+    await tester.enterText(pickerFields.at(1), '30');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
     // Enter description
     await tester.enterText(find.byType(TextFormField).last, 'Testing work');
+    await tester.pump();
 
-    final button = find.text('LOG TIME');
+    final button = find.text('Log Time');
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();
@@ -146,5 +186,22 @@ void main() {
       taskName: null,
       date: anyNamed('date'),
     )).called(1);
+    expect(find.byType(TimesheetEntryScreen), findsNothing);
   });
+}
+
+/// Home route that opens [TimesheetEntryScreen] on top of itself.
+class _Launcher extends StatelessWidget {
+  const _Launcher();
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const TimesheetEntryScreen()),
+      ),
+      child: const Text('Open'),
+    );
+  }
 }

@@ -1,7 +1,7 @@
 import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter/material.dart';
 
-/// Custom dropdown field matching sales_app1 design
+/// Custom dropdown form field.
 class CustomDropdown<T> extends StatelessWidget {
   final T? value;
   final String labelText;
@@ -10,6 +10,7 @@ class CustomDropdown<T> extends StatelessWidget {
   final String? Function(T?)? validator;
   final bool isDark;
   final List<DropdownMenuItem<T>> items;
+  /// When false the dropdown is non-interactive.
   final bool enabled;
 
   const CustomDropdown({
