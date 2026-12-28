@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
@@ -22,21 +24,26 @@ class _Slide {
   final String description;
 }
 
-const List<_Slide> _slides = [
+/// The iPhone or the Android version of a slide's picture, for the device the
+/// app runs on.
+String _platformImage({required String ios, required String android}) =>
+    'assets/images/${Platform.isIOS ? ios : android}';
+
+final List<_Slide> _slides = [
   _Slide(
-    image: 'assets/images/826.jpg',
+    image: _platformImage(ios: '836.jpg', android: '826.jpg'),
     title: 'Your Projects,\nAt a Glance',
     description:
         'Follow your projects, open tasks, hours logged and weekly goal from one live dashboard',
   ),
   _Slide(
-    image: 'assets/images/824.jpg',
+    image: _platformImage(ios: '834.jpg', android: '824.jpg'),
     title: 'Tasks, Organized\nYour Way',
     description:
         'Plan work on a kanban board and set priorities, assignees, deadlines and tags in a few taps',
   ),
   _Slide(
-    image: 'assets/images/825.jpg',
+    image: _platformImage(ios: '835.jpg', android: '825.jpg'),
     title: 'Track Every Hour\nYou Work',
     description:
         'Log timesheets with a built-in timer, review hours by project and task, all synced with Odoo',

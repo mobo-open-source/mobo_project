@@ -192,10 +192,12 @@ class SessionService extends ChangeNotifier {
     });
 
     if (!currentExists) {
+      // A server that never answers must not hold up the start of the app. The
+      // account is still stored if the answer comes later.
       await storeAccount(
         _currentSession!,
         '',
-      ); // Store with empty password initially
+      ).timeout(const Duration(seconds: 15), onTimeout: () {});
     }
   }
 

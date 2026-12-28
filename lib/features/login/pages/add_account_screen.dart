@@ -369,7 +369,11 @@ class _AddAccountScreenState extends State<AddAccountScreen>
                               width: double.infinity,
                               height: 48,
                               child: ElevatedButton(
-                                onPressed: provider.isLoading
+                                onPressed:
+                                    provider.isLoading ||
+                                        (provider.currentStep == 0 &&
+                                            (provider.isLoadingDatabases ||
+                                                !provider.urlCheck))
                                     ? null
                                     : () => _handleStepTransition(provider),
                                 style: ElevatedButton.styleFrom(
@@ -502,6 +506,7 @@ class _AddAccountScreenState extends State<AddAccountScreen>
       ),
       onChanged: (val) {
         _urlDebounce?.cancel();
+        provider.clearSettledDatabase();
         final trimmed = val.trim();
         if (trimmed.isEmpty) {
           provider.fetchDatabaseList();
@@ -554,7 +559,9 @@ class _AddAccountScreenState extends State<AddAccountScreen>
                     .toList(),
                 onChanged: (value) {
                   if (value != null) {
+                    _urlDebounce?.cancel();
                     provider.setProtocol(value);
+                    provider.clearSettledDatabase();
                     if (provider.isValidUrl(provider.urlController.text)) {
                       provider.fetchDatabaseList();
                     }

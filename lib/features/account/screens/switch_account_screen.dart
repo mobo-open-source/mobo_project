@@ -487,8 +487,10 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
     final isStepZero = provider.currentStep == 0;
     final loading = isStepZero ? provider.isLoadingDatabases : _isAddingAccount;
     final disabled = isStepZero
-        ? (!provider.databaseSettled &&
-              (provider.dropdownItems.isEmpty || provider.database == null))
+        ? (!provider.urlCheck ||
+              (!provider.databaseSettled &&
+                  (provider.dropdownItems.isEmpty ||
+                      provider.database == null)))
         : false;
 
     return SizedBox(
@@ -595,6 +597,13 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
     );
   }
 
+  /// Drops the previous server's result, running lookup and error at once.
+  void _onAddressEdited(LoginProvider provider) {
+    _urlDebounce?.cancel();
+    if (_formError != null) setState(() => _formError = null);
+    provider.clearSettledDatabase();
+  }
+
   Widget _buildUrlInput(LoginProvider provider) {
     return RawAutocomplete<String>(
       textEditingController: provider.urlController,
@@ -610,6 +619,7 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
       },
       onSelected: (String selection) {
         provider.setUrlFromFullUrl(selection);
+        _onAddressEdited(provider);
         final entry = _urlHistory[selection];
         if (entry != null && (entry['db']?.isNotEmpty ?? false)) {
           provider.setDatabase(entry['db']);
@@ -627,8 +637,7 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
             fontWeight: FontWeight.w500,
           ),
           onChanged: (val) {
-            _urlDebounce?.cancel();
-            provider.clearSettledDatabase();
+            _onAddressEdited(provider);
             final trimmed = val.trim();
             if (trimmed.isEmpty) return;
             _urlDebounce = Timer(const Duration(milliseconds: 700), () {
@@ -678,7 +687,7 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
                         : (value) {
                             if (value != null) {
                               provider.setProtocol(value);
-                              provider.clearSettledDatabase();
+                              _onAddressEdited(provider);
                               if (provider.isValidUrl(
                                   provider.urlController.text)) {
                                 provider.fetchDatabaseList();

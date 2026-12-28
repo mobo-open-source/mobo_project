@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mobo_project/core/models/appsession.dart';
+import 'package:mobo_project/core/services/connectivity_service.dart';
 import 'package:mobo_project/core/services/odoo_session_manager.dart';
 import 'package:mobo_project/core/services/session_expiry_handler.dart';
 import 'package:mobo_project/core/services/session_service.dart';
@@ -124,6 +125,22 @@ void main() {
       });
     });
 
+    test('a 404 page while Odoo has no database keeps the user in', () {
+      return online(() async {
+        login();
+        server.callKw = _Answer.notFoundPage;
+        server.sessionInfo = _Answer.notFoundPage;
+        server.healthy = false;
+
+        await expectLater(
+          readUser(),
+          throwsA(isA<ServerUnreachableException>()),
+        );
+        expect(endedCalls, 0);
+        expect(OdooSessionManager.getCachedSessionSync(), isNotNull);
+      });
+    });
+
     test('concurrent failures ask the server once and sign out once', () {
       return online(() async {
         login();
@@ -136,8 +153,9 @@ void main() {
         }
         expect(endedCalls, 1);
         expect(
+          // One check: a 404 is asked again once Odoo says it is healthy.
           server.paths.where((p) => p == '/web/session/get_session_info'),
-          hasLength(1),
+          hasLength(2),
         );
       });
     });
@@ -353,6 +371,9 @@ class _Server {
   _Answer sessionInfo = _Answer.ok;
   _Answer destroy = _Answer.ok;
 
+  /// Whether Odoo can reach its database, as its health page tells.
+  bool healthy = true;
+
   /// `Set-Cookie` header to attach to `call_kw` answers.
   String? setCookie;
 
@@ -379,6 +400,12 @@ class _Server {
       return _answer(answer, [
         {'id': 2},
       ], setCookie: setCookie);
+    }
+    if (path == '/web/health') {
+      return http.Response(
+        jsonEncode({'status': healthy ? 'pass' : 'fail'}),
+        healthy ? 200 : 500,
+      );
     }
     return http.Response('not found', 404);
   }

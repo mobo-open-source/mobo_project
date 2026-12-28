@@ -156,6 +156,7 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
                       onSuggestionSelected: (String selection) {
                         // Use the new helper method to separate protocol and domain
                         provider.setUrlFromFullUrl(selection);
+                        provider.clearSettledDatabase();
 
                         // Immediately seed this URL into history so it persists for future launches
                         provider.seedUrlToHistory(selection);
@@ -171,8 +172,7 @@ class _ServerSetupScreenState extends State<ServerSetupScreen>
 
                         if (domain.trim().isNotEmpty) {
                           _urlDebounce?.cancel();
-                          if (!provider.isLoadingDatabases &&
-                              provider.isValidUrl(domain)) {
+                          if (provider.isValidUrl(domain)) {
                             setState(() {
                               dbHasError = false;
                               inlineError = null;

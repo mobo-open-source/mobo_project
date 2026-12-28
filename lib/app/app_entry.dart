@@ -55,7 +55,11 @@ class _AppEntryState extends State<AppEntry> {
     bool modulesInstalled = true;
 
     if (isLoggedIn && sessionValid) {
-      moduleStatus = await ModuleValidationService.instance.validateRequiredModules(forceRefresh: true);
+      // Only Odoo saying so makes a module missing. A server that fails or
+      // hangs leaves this empty, and the app opens as usual.
+      moduleStatus = await ModuleValidationService.instance
+          .validateRequiredModules(forceRefresh: true)
+          .timeout(const Duration(seconds: 15), onTimeout: () => {});
       // Required modules are "project" and "hr_timesheet"
       modulesInstalled = (moduleStatus['project'] ?? true) &&
                          (moduleStatus['hr_timesheet'] ?? true);
@@ -207,8 +211,9 @@ class _AppEntryState extends State<AppEntry> {
                 }
               });
             } else {
-              // No prior account to restore — full logout is unavoidable.
-              await OdooSessionManager.logout();
+              // No prior account to restore — logout is unavoidable. The other
+              // accounts stay: their server may only be down.
+              await OdooSessionManager.logout(keepOtherAccounts: true);
               if (!mounted) return;
               Navigator.pushAndRemoveUntil(
                 context,

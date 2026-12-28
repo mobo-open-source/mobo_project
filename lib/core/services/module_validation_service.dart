@@ -76,7 +76,12 @@ class ModuleValidationService {
         'args': [
           [
             ['name', '=', moduleName],
-            ['state', '=', 'installed'],
+            // An administrator may be upgrading it right now.
+            [
+              'state',
+              'in',
+              ['installed', 'to upgrade'],
+            ],
           ],
         ],
         'kwargs': {},
