@@ -4,11 +4,11 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mobo_project/feature/timesheet/screens/quick_log_screen.dart';
-import 'package:mobo_project/feature/timesheet/provider/timesheet_provider.dart';
-import 'package:mobo_project/feature/project/provider/project_provider.dart';
-import 'package:mobo_project/feature/project/provider/task_provider.dart';
-import 'package:mobo_project/feature/project/model/project_model.dart';
+import 'package:mobo_project/features/timesheet/screens/quick_log_screen.dart';
+import 'package:mobo_project/features/timesheet/provider/timesheet_provider.dart';
+import 'package:mobo_project/features/project/provider/project_provider.dart';
+import 'package:mobo_project/features/project/provider/task_provider.dart';
+import 'package:mobo_project/features/project/model/project_model.dart';
 
 @GenerateNiceMocks([
   MockSpec<TimesheetProvider>(),
@@ -41,16 +41,14 @@ void main() {
     when(mockTimesheetProvider.getFavoriteProjectAndTask()).thenReturn(null);
   });
 
-  Widget createWidgetUnderTest() {
+  Widget createWidgetUnderTest({Widget home = const QuickLogScreen()}) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<TimesheetProvider>.value(value: mockTimesheetProvider),
         ChangeNotifierProvider<ProjectProvider>.value(value: mockProjectProvider),
         ChangeNotifierProvider<TaskProvider>.value(value: mockTaskProvider),
       ],
-      child: const MaterialApp(
-        home: QuickLogScreen(),
-      ),
+      child: MaterialApp(home: home),
     );
   }
 
@@ -60,8 +58,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Quick Log'), findsOneWidget);
-    expect(find.text('DURATION'), findsOneWidget);
-    expect(find.text('PROJECT'), findsOneWidget);
+    expect(find.text('Duration'), findsOneWidget);
+    expect(find.text('Project Details'), findsOneWidget);
     expect(find.text('LOG TIME'), findsOneWidget);
   });
 
@@ -70,25 +68,43 @@ void main() {
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
 
-    // Default is 1.0 (from controller init)
-    expect(find.text('1.0'), findsOneWidget);
+    // Default is 1.0 hours (from controller init), shown formatted.
+    expect(find.text('1h'), findsOneWidget);
 
     // Tap 2.0h preset
     await tester.tap(find.text('2.0h'));
     await tester.pumpAndSettle();
 
-    expect(find.text('2.0'), findsOneWidget);
+    expect(find.text('2h'), findsOneWidget);
   });
 
-  testWidgets('Validation shows error when no project selected', (WidgetTester tester) async {
+  testWidgets('LOG TIME stays disabled when no project selected', (
+    WidgetTester tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(1080, 2400));
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
 
+    final logButton = find.ancestor(
+      of: find.text('LOG TIME'),
+      matching: find.byType(ElevatedButton),
+    );
+    expect(tester.widget<ElevatedButton>(logButton).onPressed, isNull);
+
     await tester.tap(find.text('LOG TIME'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Please select a project'), findsOneWidget);
+    verifyNever(
+      mockTimesheetProvider.quickLog(
+        projectId: anyNamed('projectId'),
+        taskId: anyNamed('taskId'),
+        hours: anyNamed('hours'),
+        description: anyNamed('description'),
+        projectName: anyNamed('projectName'),
+        taskName: anyNamed('taskName'),
+        date: anyNamed('date'),
+      ),
+    );
   });
 
   testWidgets('Successful quick log calls provider and pops', (WidgetTester tester) async {
@@ -106,8 +122,13 @@ void main() {
       taskName: anyNamed('taskName'),
       date: anyNamed('date'),
     )).thenAnswer((_) async => true);
+    when(
+      mockTimesheetProvider.lastSaveResult,
+    ).thenReturn(const TimesheetSaveResult(TimesheetSaveStatus.saved));
 
-    await tester.pumpWidget(createWidgetUnderTest());
+    // Open the screen from another route so its closing pop can be checked.
+    await tester.pumpWidget(createWidgetUnderTest(home: const _Launcher()));
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
     // Select project
@@ -128,5 +149,22 @@ void main() {
       taskName: null,
       date: anyNamed('date'),
     )).called(1);
+    expect(find.byType(QuickLogScreen), findsNothing);
   });
+}
+
+/// Home route that opens [QuickLogScreen] on top of itself.
+class _Launcher extends StatelessWidget {
+  const _Launcher();
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const QuickLogScreen()),
+      ),
+      child: const Text('Open'),
+    );
+  }
 }

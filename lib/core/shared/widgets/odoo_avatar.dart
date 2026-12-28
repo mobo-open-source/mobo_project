@@ -9,13 +9,20 @@ import 'package:hugeicons/hugeicons.dart';
 /// Automatically decodes base64 strings and handles both SVG and standard image formats.
 /// Provides a [fallbackIcon] placeholder if the image is missing or invalid.
 class OdooAvatar extends StatelessWidget {
+  /// Base64-encoded image from an Odoo binary field. Null, empty or Odoo's 'false' shows the placeholder.
   final String? imageBase64;
+  /// Width and height of the image in logical pixels.
   final double size;
+  /// Size of the placeholder icon.
   final double iconSize;
   final BoxFit fit;
+  /// Background of the placeholder; defaults to a theme-dependent grey.
   final Color? placeholderColor;
+  /// Colour of the placeholder icon; defaults to a theme-dependent grey.
   final Color? iconColor;
+  /// Clips the image to this radius. No clipping is applied when null.
   final BorderRadius? borderRadius;
+  /// HugeIcons icon data for the placeholder; defaults to a user icon.
   final dynamic fallbackIcon;
 
   const OdooAvatar({

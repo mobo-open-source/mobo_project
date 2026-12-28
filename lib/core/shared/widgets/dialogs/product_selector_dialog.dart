@@ -4,7 +4,9 @@ import '../../../config/app_colors.dart';
 
 /// Reusable product selector dialog following MVVM pattern
 class ProductSelectorDialog extends StatefulWidget {
+  /// Odoo product records (maps with `name`, `default_code`, `barcode`, ...) available for selection and local search.
   final List<Map<String, dynamic>> products;
+  /// Dialog heading.
   final String title;
 
   const ProductSelectorDialog({
@@ -72,7 +74,7 @@ class _ProductSelectorDialogState extends State<ProductSelectorDialog> {
             ),
             const SizedBox(height: 16),
 
-            // Search field — CRM-matching style
+            // Search field
             TextField(
               controller: _searchController,
               autofocus: true,

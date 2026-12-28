@@ -18,13 +18,19 @@ import 'package:mobo_project/core/config/app_colors.dart';
 class MoboSelectorField extends StatelessWidget {
   final String label;
   final bool isRequired;
+  /// Text shown for the current selection; the hint is shown when null.
   final String? displayValue;
   final String hintText;
+  /// Called when the field is tapped; use it to open the picker.
   final VoidCallback onTap;
+  /// HugeIcons icon data shown at the start of the field.
   final dynamic prefixIcon;
+  /// Whether to show the trailing chevron.
   final bool showChevron;
   final bool isDark;
+  /// Labels of selected items shown as removable chips in place of [displayValue].
   final List<String>? chips;
+  /// Called with the chip index when its close icon is tapped.
   final ValueChanged<int>? onChipRemove;
 
   const MoboSelectorField({

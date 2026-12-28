@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mobo_project/core/config/app_colors.dart';
 import 'package:mobo_project/core/shared/widgets/forms/mobo_dropdown_option_tile.dart';
 
+/// Labeled single-select dropdown for string values with a themed filled style and an optional required marker.
 class CustomDropdownField extends StatelessWidget {
   final String? value;
   final String labelText;
@@ -11,8 +12,11 @@ class CustomDropdownField extends StatelessWidget {
   final ValueChanged<String?>? onChanged;
   final String? Function(String?)? validator;
   final bool isDark;
+  /// Entries shown in the menu.
   final List<DropdownMenuItem<String>> items;
+  /// Whether to draw a divider-coloured outline around the field (transparent otherwise).
   final bool showBorder;
+  /// Appends a red asterisk to the label.
   final bool isRequired;
 
   const CustomDropdownField({

@@ -38,6 +38,7 @@ class SettingsProvider extends ChangeNotifier {
   bool get isDarkMode => _isDarkMode;
   bool get enableNotifications => _enableNotifications;
   bool get reduceMotion => _reduceMotion;
+  /// Cache size indicator; [calculateCacheSize] is currently a placeholder that sets it to 0.
   double get cacheSize => _cacheSize;
 
   // Language & Region getters
@@ -45,16 +46,25 @@ class SettingsProvider extends ChangeNotifier {
   bool get isLoadingCurrencies => _isLoadingCurrencies;
   bool get isLoadingTimezones => _isLoadingTimezones;
 
+  /// Languages offered by the Odoo server (cached locally).
   List<Map<String, dynamic>> get availableLanguages => _availableLanguages;
+  /// Currencies offered by the Odoo server (cached locally).
   List<Map<String, dynamic>> get availableCurrencies => _availableCurrencies;
+  /// Timezones offered by the Odoo server (cached locally).
   List<Map<String, dynamic>> get availableTimezones => _availableTimezones;
 
+  /// When the language list was last refreshed.
   DateTime? get languagesUpdatedAt => _languagesUpdatedAt;
+  /// When the currency list was last refreshed.
   DateTime? get currenciesUpdatedAt => _currenciesUpdatedAt;
+  /// When the timezone list was last refreshed.
   DateTime? get timezonesUpdatedAt => _timezonesUpdatedAt;
 
+  /// Selected language code (e.g. `en_US`).
   String get selectedLanguage => _selectedLanguage;
+  /// Selected currency code (e.g. `USD`); stored locally only.
   String get selectedCurrency => _selectedCurrency;
+  /// Selected timezone code (e.g. `UTC`).
   String get selectedTimezone => _selectedTimezone;
 
   /// Initializes the provider by loading local settings and fetching regional data from Odoo.
@@ -178,6 +188,7 @@ class SettingsProvider extends ChangeNotifier {
     }
   }
 
+  /// Persists the dark mode preference and notifies listeners.
   Future<void> updateDarkMode(bool value) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -190,6 +201,7 @@ class SettingsProvider extends ChangeNotifier {
     }
   }
 
+  /// Persists the notifications preference and notifies listeners.
   Future<void> updateNotifications(bool value) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -202,6 +214,7 @@ class SettingsProvider extends ChangeNotifier {
     }
   }
 
+  /// Persists the reduce-motion preference and notifies listeners.
   Future<void> updateReduceMotion(bool value) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -215,6 +228,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   // Fetch all Language & Region data
+  /// Fetches the language, currency and timezone lists in parallel.
   Future<void> fetchAllLanguageRegionData() async {
     await Future.wait([
       fetchAvailableLanguages(),
@@ -266,6 +280,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   // Fetch available currencies from Odoo
+  /// Loads active currencies from Odoo's `res.currency` into [availableCurrencies] and caches them.
   Future<void> fetchAvailableCurrencies({bool markManual = false}) async {
     _isLoadingCurrencies = true;
     notifyListeners();
@@ -306,6 +321,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   // Fetch available timezones from Odoo
+  /// Loads the timezone options from the `tz` selection field of `res.users` into [availableTimezones] and caches them.
   Future<void> fetchAvailableTimezones({bool markManual = false}) async {
     _isLoadingTimezones = true;
     notifyListeners();
@@ -357,11 +373,13 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   // Update language in Odoo
+  /// Sets the user's language on the Odoo server and locally.
   Future<void> updateLanguage(String value) async {
     await updateUserPreferences(language: value);
   }
 
   // Update currency (local only)
+  /// Sets the selected currency locally only; nothing is written to Odoo.
   Future<void> updateCurrency(String value) async {
     _selectedCurrency = value;
     await saveLocalSettings();
@@ -369,6 +387,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   // Update timezone in Odoo
+  /// Sets the user's timezone on the Odoo server and locally.
   Future<void> updateTimezone(String value) async {
     await updateUserPreferences(timezone: value);
   }
@@ -416,6 +435,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   // Display name helpers
+  /// Returns the display name for language [code], or [code] if unknown.
   String getLanguageDisplayName(String code) {
     final language = _availableLanguages.firstWhere(
       (lang) => lang['code'] == code,
@@ -424,6 +444,7 @@ class SettingsProvider extends ChangeNotifier {
     return language['name'] ?? code;
   }
 
+  /// Returns the full name for currency [code], or [code] if unknown.
   String getCurrencyDisplayName(String code) {
     final currency = _availableCurrencies.firstWhere(
       (curr) => curr['name'] == code,
@@ -432,6 +453,7 @@ class SettingsProvider extends ChangeNotifier {
     return currency['full_name'] ?? code;
   }
 
+  /// Returns the display name for timezone [code], or [code] if unknown.
   String getTimezoneDisplayName(String code) {
     final timezone = _availableTimezones.firstWhere(
       (tz) => tz['code'] == code,
@@ -440,6 +462,7 @@ class SettingsProvider extends ChangeNotifier {
     return timezone['name'] ?? code;
   }
 
+  /// Placeholder: resets [cacheSize] to 0 and notifies listeners.
   Future<void> calculateCacheSize() async {
     // Placeholder for cache size calculation
     _cacheSize = 0.0;
@@ -464,6 +487,9 @@ class SettingsProvider extends ChangeNotifier {
         'selected_language',
         'selected_currency',
         'selected_timezone',
+        // The database last signed into per server: it outlives a cache
+        // clear, as it outlives logout.
+        'odoo_server_database_remembered',
         // Clearing the cache is not a fresh install: don't replay the intro.
         'hasSeenGetStarted',
       ];

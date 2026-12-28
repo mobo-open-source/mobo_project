@@ -25,6 +25,8 @@ String _shortDur(Duration d) {
   return '${h}h ${m}m';
 }
 
+/// Opens the bottom sheet shown when the user stops the timer, to save it as a single
+/// timesheet entry or split it into two entries across different tasks.
 Future<void> showTimerStopDialog(
   BuildContext context,
   TimesheetProvider provider,
@@ -43,6 +45,7 @@ Future<void> showTimerStopDialog(
 // Main sheet
 // ─────────────────────────────────────────────────────────────────────────────
 
+/// Stop-timer bottom sheet with Single Entry and Split Entry modes.
 class _TimerStopSheet extends StatefulWidget {
   final TimesheetProvider provider;
   const _TimerStopSheet({required this.provider});
@@ -51,6 +54,7 @@ class _TimerStopSheet extends StatefulWidget {
   State<_TimerStopSheet> createState() => _TimerStopSheetState();
 }
 
+/// State for [_TimerStopSheet]; holds the single-entry and split-entry form values and performs the save.
 class _TimerStopSheetState extends State<_TimerStopSheet> {
   bool _splitMode = false;
   bool _goingRight = true;
@@ -885,9 +889,11 @@ class _TimerStopSheetState extends State<_TimerStopSheet> {
 // Project → Task picker
 // ─────────────────────────────────────────────────────────────────────────────
 
+/// Two-step bottom sheet for picking a project and then one of its tasks; reports the choice via [onSelected].
 class _ProjectTaskPickerSheet extends StatefulWidget {
   final int? initialProjectId;
   final String? initialProjectName;
+  /// Called with the chosen project id/name and, if one was picked, the task id/name.
   final Function(int pId, String pName, int? tId, String? tName) onSelected;
 
   const _ProjectTaskPickerSheet({
@@ -901,6 +907,7 @@ class _ProjectTaskPickerSheet extends StatefulWidget {
       _ProjectTaskPickerSheetState();
 }
 
+/// State for [_ProjectTaskPickerSheet]; loads and filters projects and tasks.
 class _ProjectTaskPickerSheetState
     extends State<_ProjectTaskPickerSheet> {
   int? _projId;
@@ -1196,6 +1203,7 @@ class _ProjectTaskPickerSheetState
 // Small reusable widgets
 // ─────────────────────────────────────────────────────────────────────────────
 
+/// Segment button used to switch between Single Entry and Split Entry.
 class _ModeTab extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -1253,6 +1261,7 @@ class _ModeTab extends StatelessWidget {
   }
 }
 
+/// Small field label, with a red asterisk when [isRequired].
 class _Label extends StatelessWidget {
   final String text;
   final bool isDark;
@@ -1288,6 +1297,7 @@ class _Label extends StatelessWidget {
   }
 }
 
+/// Tappable form field that shows the current project/task selection and opens a picker.
 class _PickerTile extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -1405,6 +1415,7 @@ class _PickerTile extends StatelessWidget {
   }
 }
 
+/// Multi-line description text field for a timesheet entry.
 class _DescField extends StatelessWidget {
   final TextEditingController controller;
   final bool isDark;
@@ -1452,6 +1463,7 @@ class _DescField extends StatelessWidget {
   }
 }
 
+/// List row used inside the project/task picker.
 class _PickerListTile extends StatelessWidget {
   final IconData icon;
   final String title;

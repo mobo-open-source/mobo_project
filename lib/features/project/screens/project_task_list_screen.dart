@@ -18,7 +18,10 @@ import '../widgets/task_list_tile.dart';
 import 'project_task_detail_screen.dart';
 import 'task_edit_screen.dart';
 
+/// Screen showing the tasks of [project], with a kanban/list view toggle and
+/// stage management.
 class ProjectTaskListScreen extends StatefulWidget {
+  /// Project whose tasks are shown.
   final ProjectModel project;
 
   const ProjectTaskListScreen({super.key, required this.project});

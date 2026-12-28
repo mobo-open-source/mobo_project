@@ -14,6 +14,10 @@ import 'package:mobo_project/features/timesheet/provider/timesheet_provider.dart
 import 'package:mobo_project/features/profile/providers/profile_provider.dart';
 import '../providers/main_navigation_provider.dart';
 
+/// Main scaffold with a snake-style bottom navigation bar over the Dashboard,
+/// Projects, Tasks and Timesheets screens, driven by [MainNavigationProvider].
+/// Tapping the active tab force-refreshes that tab's data; back returns to the
+/// Dashboard first.
 class BottomNavig extends StatelessWidget {
   const BottomNavig({super.key});
 
@@ -48,8 +52,7 @@ class BottomNavig extends StatelessWidget {
           showUnselectedLabels: true,
           onTap: (index) {
             if (navProvider.selectedIndex == index) {
-              // Same tab tapped — refresh the active page's data directly,
-              // mirroring the mobo_crm HomeScreen pattern.
+              // Same tab tapped — refresh the active page's data directly.
               switch (index) {
                 case 0:
                   context.read<TaskProvider>().fetchDashboardTasks(forceRefresh: true);

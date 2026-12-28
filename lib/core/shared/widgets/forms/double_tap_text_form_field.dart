@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+/// Themed [TextFormField] wrapper with default Manrope text and hint styles. Despite the name it
+/// contains no double-tap handling of its own.
 class DoubleTapTextFormField extends StatelessWidget {
   final TextEditingController controller;
   final String hintText;
   final bool isDark;
   final int maxLines;
   final String? Function(String?)? validator;
+  /// Base decoration; [hintText] and a default hint style are applied on top of it.
   final InputDecoration? decoration;
+  /// Overrides the default input text style.
   final TextStyle? style;
   final TextInputType? keyboardType;
 

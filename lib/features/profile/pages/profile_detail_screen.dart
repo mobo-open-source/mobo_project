@@ -30,6 +30,7 @@ class ProfileDetailScreen extends StatefulWidget {
   State<ProfileDetailScreen> createState() => _ProfileDetailScreenState();
 }
 
+/// State for [ProfileDetailScreen]; manages the edit-mode form controllers, photo selection, related company and saving.
 class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
   bool _isEditMode = false;
   bool _isSaving = false;
@@ -406,7 +407,7 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
   }
 
   /// Save is offered only once something differs from the loaded profile and
-  /// the name/email/website pass validation (as in the helpdesk app).
+  /// the name/email/website pass validation.
   bool _canSave() {
     if (!_hasUnsavedChanges()) return false;
     if (_nameController.text.trim().isEmpty) return false;

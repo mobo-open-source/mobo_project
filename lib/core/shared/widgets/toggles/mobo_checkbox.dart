@@ -11,9 +11,13 @@ import '../../../theme/app_theme.dart';
 ///
 /// Use [value] as bool? to support tri-state. null -> indeterminate.
 class MoboCheckbox extends StatefulWidget {
+  /// Whether the box is checked.
   final bool value;
+  /// Called with the toggled value on tap. A null callback disables the checkbox.
   final ValueChanged<bool>? onChanged;
+  /// Side length of the box in logical pixels.
   final double size;
+  /// Corner radius of the box.
   final double radius;
 
   const MoboCheckbox({

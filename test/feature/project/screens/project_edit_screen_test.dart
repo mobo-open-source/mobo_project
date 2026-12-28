@@ -3,12 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
-import 'package:mobo_project/feature/project/screens/project_edit_screen.dart';
-import 'package:mobo_project/feature/project/provider/project_provider.dart';
-import 'package:mobo_project/base_app/features/profile/providers/profile_provider.dart';
-import 'package:mobo_project/base_app/features/company/providers/company_provider.dart';
-import 'package:mobo_project/base_app/core/theme/theme_provider.dart';
-import 'package:mobo_project/feature/project/model/project_model.dart';
+import 'package:mobo_project/features/project/screens/project_edit_screen.dart';
+import 'package:mobo_project/features/project/provider/project_provider.dart';
+import 'package:mobo_project/features/profile/providers/profile_provider.dart';
+import 'package:mobo_project/features/company/providers/company_provider.dart';
+import 'package:mobo_project/core/theme/theme_provider.dart';
+import 'package:mobo_project/features/project/model/project_model.dart';
 
 @GenerateNiceMocks([
   MockSpec<ProjectProvider>(),

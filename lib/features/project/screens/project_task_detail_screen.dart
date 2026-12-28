@@ -14,7 +14,10 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:mobo_project/core/shared/widgets/shimmer_loading.dart';
 import 'package:mobo_project/core/shared/widgets/empty_state_illustration.dart';
 
+/// Detail screen for [task] with Subtasks, Description and Timeline tabs and
+/// its attachments, with an action to edit the task.
 class ProjectTaskDetailScreen extends StatefulWidget {
+  /// Task to display; the screen refreshes it from the server.
   final TaskModel task;
 
   const ProjectTaskDetailScreen({super.key, required this.task});

@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
-import 'package:mobo_project/feature/project/screens/project_detail_screen.dart';
-import 'package:mobo_project/feature/project/provider/project_provider.dart';
-import 'package:mobo_project/feature/project/provider/task_provider.dart';
-import 'package:mobo_project/base_app/core/theme/theme_provider.dart';
-import 'package:mobo_project/feature/project/model/project_model.dart';
+import 'package:mobo_project/features/project/screens/project_detail_screen.dart';
+import 'package:mobo_project/features/project/provider/project_provider.dart';
+import 'package:mobo_project/features/project/provider/task_provider.dart';
+import 'package:mobo_project/core/theme/theme_provider.dart';
+import 'package:mobo_project/features/project/model/project_model.dart';
 
 @GenerateNiceMocks([
   MockSpec<ProjectProvider>(),
@@ -59,9 +59,9 @@ void main() {
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
 
-    expect(find.text('Test Project'), findsWidgets); // Title and Hero card
-    expect(find.text('5'), findsNWidgets(2)); // Open tasks in hero AND grid
-    expect(find.text('50%'), findsOneWidget); // Progress
+    expect(find.text('Test Project'), findsWidgets); // AppBar title
+    expect(find.text('5'), findsOneWidget); // Open tasks in the overview grid
+    expect(find.text('50% Completed'), findsOneWidget); // Milestone progress
   });
 
   testWidgets('ProjectDetailScreen shows collaboration section', (WidgetTester tester) async {

@@ -8,16 +8,26 @@ import 'blinking_widget.dart';
 /// time inside a grey pill, a play/pause circle button, and Discard/Save
 /// action buttons. Manages its own pulse animation for the Live indicator.
 class TimerContainer extends StatefulWidget {
+  /// Project the timer is running against; shown as the card heading.
   final String projectName;
+  /// Optional task shown under the project name.
   final String? taskName;
+  /// Elapsed time displayed as HH:MM:SS.
   final Duration elapsed;
+  /// Whether the timer is currently running.
   final bool isRunning;
+  /// Whether the timer is paused; switches the status chip from 'Live' to 'Paused' and the colours accordingly.
   final bool isPaused;
+  /// Optional address text shown at the bottom of the card.
   final String? locationAddress;
+  /// Called when the play/pause button is tapped.
   final VoidCallback onTogglePlayPause;
+  /// Called when Discard is tapped.
   final VoidCallback onDiscard;
+  /// Called when Save is tapped.
   final VoidCallback onSave;
   final bool isDark;
+  /// Renders the smaller, condensed layout.
   final bool compact;
 
   const TimerContainer({

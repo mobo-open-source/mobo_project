@@ -12,6 +12,9 @@ import 'package:mobo_project/core/services/review_service.dart';
 import 'package:mobo_project/core/services/hive_service.dart';
 import '../../project/widgets/exctract_error.dart';
 
+/// State holder for timesheets and the active work timer: loads and pages timesheet lines from Odoo,
+/// runs the start/pause/resume/stop timer (persisted across restarts), creates/updates/deletes lines,
+/// and queues entries locally while offline until they can be synced.
 class TimesheetProvider with ChangeNotifier, WidgetsBindingObserver {
   TimesheetProvider() {
     WidgetsBinding.instance.addObserver(this);
@@ -101,7 +104,9 @@ class TimesheetProvider with ChangeNotifier, WidgetsBindingObserver {
   int _fetchToken = 0;
 
   String _searchQuery = '';
+  /// Active list filters, keyed by filter id (e.g. `filter_this_week`); applied by [fetchTimesheets].
   Map<String, dynamic> selectedFilters = {};
+  /// Currently selected group-by key for the timesheet list, or null for none.
   String? selectedGroupBy;
 
   // Some Odoo instances (e.g. Odoo 19 without the custom status module) do
@@ -164,6 +169,7 @@ class TimesheetProvider with ChangeNotifier, WidgetsBindingObserver {
         msg.contains('Invalid field "status"');
   }
 
+  /// Forgets the cached `status` field probe so it is re-detected on the next RPC call.
   static void resetStatusFieldSupport() {
     _statusFieldSupported = null;
     _statusProbeInFlight = null;
@@ -332,11 +338,13 @@ class TimesheetProvider with ChangeNotifier, WidgetsBindingObserver {
   // Shows the shimmer placeholder even when cached timesheets are already on
   // screen, without affecting silent background refreshes.
   bool _isRefreshing = false;
+  /// Whether a user-initiated refresh is in progress (shows the shimmer even over cached data).
   bool get isRefreshing => _isRefreshing;
 
   // True when the last unfiltered load returned no timesheets: the UI then
   // shows the "no data" screen straight away instead of flashing a skeleton.
   bool _lastLoadEmpty = false;
+  /// Whether the last unfiltered load returned no timesheets, so the empty state can show immediately.
   bool get isKnownEmpty =>
       _lastLoadEmpty &&
       _errorMessage == null &&
@@ -344,46 +352,76 @@ class TimesheetProvider with ChangeNotifier, WidgetsBindingObserver {
       selectedFilters.isEmpty;
 
   // Getters
+  /// Timesheets loaded from Odoo for the current page (excludes pending offline entries).
   List<TimesheetModel> get timesheets => _timesheets;
+  /// Entries saved locally that have not yet synced to Odoo.
   List<TimesheetModel> get pendingTimesheets => _pendingTimesheets;
+  /// Whether a list fetch or save is in progress.
   bool get isLoading => _isLoading;
+  /// Message for the last failed operation, or null.
   String? get errorMessage => _errorMessage;
+  /// Elapsed time of the active timer, including time accumulated before the last pause or restart.
   Duration get currentDuration => _accumulatedDuration + (_stopwatch?.elapsed ?? Duration.zero);
+  /// Whether the timer is actively counting (false when paused or not started).
   bool get isTimerRunning => _stopwatch?.isRunning ?? false;
+  /// Whether the active timer is paused.
   bool get isPaused => _isPaused;
   /// True when a timer session exists — either actively running OR paused.
   /// Use this (not [isTimerRunning]) when deciding whether to show the
   /// "save previous timer" switch dialog before starting a new one.
   bool get isTimerActive => _stopwatch != null;
+  /// Task id of the active timer, if any.
   int? get activeTaskId => _activeTaskId;
+  /// Project id of the active timer, if any.
   int? get activeProjectId => _activeProjectId;
+  /// Project name of the active timer, if any.
   String? get activeProjectName => _activeProjectName;
+  /// Task name of the active timer, if any.
   String? get activeTaskName => _activeTaskName;
+  /// When the active timer was first started.
   DateTime? get timerStartTime => _timerStartTime;
+  /// Whether the last fetch failed for lack of connectivity and the list is served from cache.
   bool get isOfflineMode => _isOfflineMode;
+  /// Whether GPS location is recorded when the timer starts and stops.
   bool get gpsEnabled => _gpsEnabled;
+  /// Number of entries waiting to be synced.
   int get pendingCount => _pendingTimesheets.length;
+  /// Hours per day, keyed by `yyyy-MM-dd`.
   Map<String, double> get dailySummary => _dailySummary;
+  /// Weekly hours map; currently never populated (see [weeklyHours] for the week total).
   Map<String, double> get weeklySummary => _weeklySummary;
 
+  /// Zero-based index of the current list page.
   int get currentPage => _currentPage;
+  /// Number of timesheets fetched per page.
   int get itemsPerPage => _itemsPerPage;
+  /// Total number of server-side timesheets matching the current search and filters.
   int get totalCount => _totalCount;
+  /// Number of entries currently shown (pending plus loaded).
   int get displayedCount => allTimesheets.length;
 
+  /// Latitude recorded when the timer started, if available.
   double? get startLatitude => _startLatitude;
+  /// Longitude recorded when the timer started, if available.
   double? get startLongitude => _startLongitude;
+  /// Display string for the start location, if available.
   String? get startLocationAddress => _startLocationAddress;
+  /// Latitude recorded when the timer stopped, if available.
   double? get stopLatitude => _stopLatitude;
+  /// Longitude recorded when the timer stopped, if available.
   double? get stopLongitude => _stopLongitude;
+  /// Display string for the stop location, if available.
   String? get stopLocationAddress => _stopLocationAddress;
 
   // Combine online + pending timesheets for display
+  /// Pending offline entries followed by the loaded server entries.
   List<TimesheetModel> get allTimesheets {
     return [..._pendingTimesheets, ..._timesheets];
   }
 
+  /// Today's timesheets loaded for the dashboard (separate from the list screen's data).
   List<TimesheetModel> get dashboardTimesheets => _dashboardTimesheets;
+  /// Whether the dashboard timesheet fetch is in progress.
   bool get isDashboardTimesheetsLoading => _isDashboardTimesheetsLoading;
 
   /// Clears in-memory timesheet data without touching an active timer.
@@ -427,6 +465,7 @@ class TimesheetProvider with ChangeNotifier, WidgetsBindingObserver {
     notifyListeners();
   }
 
+  /// Clears loaded data and refetches from the server; used when the app comes back to the foreground.
   void refreshOnResume() {
     _timesheets = [];
     _pendingTimesheets = [];
@@ -478,6 +517,7 @@ class TimesheetProvider with ChangeNotifier, WidgetsBindingObserver {
     return total;
   }
 
+  /// Enables or disables GPS recording for the timer.
   void toggleGps(bool enabled) {
     _gpsEnabled = enabled;
     notifyListeners();
@@ -575,6 +615,12 @@ class TimesheetProvider with ChangeNotifier, WidgetsBindingObserver {
     }
   }
 
+  /// Loads a page of timesheets from Odoo (or the local cache when offline), syncing pending
+  /// entries first when online.
+  ///
+  /// [search], [filters] and [groupBy] update the stored query when provided; [page] selects
+  /// the zero-based page; [forceRefresh] bypasses the in-progress guard and resets to page 0
+  /// unless [page] is given; [showShimmer] shows the skeleton even over cached data.
   Future<void> fetchTimesheets({
     bool forceRefresh = false,
     bool showShimmer = false,
@@ -1102,6 +1148,10 @@ class TimesheetProvider with ChangeNotifier, WidgetsBindingObserver {
   /// Save timer as timesheet (uses offline mode if no internet).
   bool _isSavingTimer = false;
 
+  /// Saves the active timer as a timesheet line for its project/task, or queues it offline.
+  ///
+  /// [status] is the Odoo status value; [roundUpToMinute] logs a timer shorter than one minute
+  /// as exactly one minute. Returns true when the entry was saved or queued.
   Future<bool> saveTimerAsTimesheet(
     String description, {
     String status = 'ongoing',
@@ -1474,6 +1524,8 @@ class TimesheetProvider with ChangeNotifier, WidgetsBindingObserver {
     return true;
   }
 
+  /// Creates an `account.analytic.line` from raw Odoo [values]; returns false and sets
+  /// [errorMessage] on failure.
   Future<bool> createTimesheet(Map<String, dynamic> values) async {
     if (values['project_id'] == null || values['project_id'] <= 0) {
       _errorMessage = 'Invalid Project Selected';
@@ -1687,6 +1739,7 @@ class TimesheetProvider with ChangeNotifier, WidgetsBindingObserver {
     }
   }
 
+  /// Writes [values] to the timesheet with the given [id], then refreshes the list.
   Future<bool> updateTimesheet(int id, Map<String, dynamic> values) async {
     _isLoading = true;
     _errorMessage = null;
@@ -1732,6 +1785,7 @@ class TimesheetProvider with ChangeNotifier, WidgetsBindingObserver {
     }
   }
 
+  /// Deletes [timesheet] from Odoo (when it has a server id) and from the pending queue, then refreshes the list.
   Future<bool> deleteTimesheet(TimesheetModel timesheet) async {
     _isLoading = true;
     _errorMessage = null;
@@ -1841,11 +1895,14 @@ enum TimesheetSaveStatus {
   failed,
 }
 
+/// Outcome of the most recent timesheet save: its [status] and, on failure, Odoo's error message.
 class TimesheetSaveResult {
+  /// Which way the save ended.
   final TimesheetSaveStatus status;
 
   /// Odoo's error text for [TimesheetSaveStatus.failed].
   final String? message;
 
+  /// Creates a result with [status] and an optional [message].
   const TimesheetSaveResult(this.status, [this.message]);
 }

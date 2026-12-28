@@ -3,9 +3,13 @@ import 'package:geolocator/geolocator.dart';
 
 /// GPS location data with address info.
 class LocationData {
+  /// Latitude in decimal degrees.
   final double latitude;
+  /// Longitude in decimal degrees.
   final double longitude;
+  /// Display string for the position (formatted coordinates, not a reverse-geocoded address).
   final String address;
+  /// When the location was captured; defaults to the construction time.
   final DateTime timestamp;
 
   LocationData({
@@ -20,8 +24,10 @@ class LocationData {
 class GpsTrackingService {
   GpsTrackingService._();
   static GpsTrackingService _instance = GpsTrackingService._();
+  /// Shared singleton instance.
   static GpsTrackingService get instance => _instance;
 
+  /// Replaces the singleton with [mock]; for tests only.
   @visibleForTesting
   static void setInstanceForTesting(GpsTrackingService mock) {
     _instance = mock;

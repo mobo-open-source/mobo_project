@@ -2,20 +2,27 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:flutter/material.dart';
 import 'package:mobo_project/core/config/app_colors.dart';
 
+/// One selectable entry of an [OverlayDropdownField]: the [value] returned on selection and the [label] shown.
 class OverlayDropdownOption<T> {
   final T value;
   final String label;
   const OverlayDropdownOption({required this.value, required this.label});
 }
 
+/// Labeled form dropdown that opens its option list as an overlay anchored under the field
+/// (up to five rows visible, scrolling beyond that) instead of a route-based menu.
 class OverlayDropdownField<T> extends StatefulWidget {
+  /// Currently selected value, or null for none.
   final T? value;
   final String labelText;
   final String hintText;
+  /// Options to list. The overlay does not open when this is empty.
   final List<OverlayDropdownOption<T>> options;
+  /// Called with the chosen value; the overlay closes after selection.
   final ValueChanged<T?>? onChanged;
   final String? Function(T?)? validator;
   final bool isDark;
+  /// When false the field cannot open the overlay.
   final bool enabled;
 
   const OverlayDropdownField({

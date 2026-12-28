@@ -13,16 +13,23 @@ import 'package:mobo_project/core/services/review_service.dart';
 import '../../../core/models/app_error.dart';
 import '../widgets/exctract_error.dart';
 
+/// State holder for tasks: loads `project.task` records for the task list, kanban,
+/// dashboard and project views (paged, searchable, filterable, groupable),
+/// caches them in Hive for offline use, and provides task, stage, follower,
+/// message and attachment operations.
 class TaskProvider with ChangeNotifier {
   List<TaskModel> _tasks = [];
   bool _isLoading = false;
   String? _errorMessage;
   int? _currentProjectId;
 
+  /// Tasks of the current page, as loaded by the last fetch.
   List<TaskModel> get tasks => _tasks;
 
+  /// Whether a task fetch is currently in flight.
   bool get isLoading => _isLoading;
 
+  /// Plain-text message of the last failed operation, if any.
   String? get errorMessage => _errorMessage;
 
   int _currentPage = 0;
@@ -30,7 +37,9 @@ class TaskProvider with ChangeNotifier {
   int _totalCount = 0;
 
   String _searchQuery = '';
+  /// Active filter flags from the filter sheet, keyed by filter name.
   Map<String, dynamic> selectedFilters = {};
+  /// Field the task list is currently grouped by, or null when ungrouped.
   String? selectedGroupBy;
 
   int get currentPage => _currentPage;
@@ -39,18 +48,26 @@ class TaskProvider with ChangeNotifier {
 
   int get totalCount => _totalCount;
 
+  /// Date granularity (for example day or month) when grouping by creation date.
   String? selectedCreationDateGroupUnit;
+  /// Date granularity when grouping by assignment date.
   String? selectedAssignmentDateGroupUnit;
+  /// Date granularity when grouping by last stage update date.
   String? selectedLastStageUpdateDateGroupUnit;
+  /// Date granularity when grouping by deadline.
   String? selectedDeadlineDateGroupUnit;
 
   Map<int, String> _userNameCache = {};
 
+  /// Read-only map of user id to name, used to resolve assignee names on tasks.
   Map<int, String> get userNameCache => Map.unmodifiable(_userNameCache);
 
+  /// Ids of the task tags currently selected in the filter sheet.
   Set<int> tagIds = {};
+  /// Tag records keyed by id, used to resolve names for [tagIds].
   Map<int, Map<String, dynamic>> tagMap = {};
 
+  /// Expanded/collapsed state of each group header in the grouped list.
   Map<String, bool> groupExpanded = {};
 
   AppError? _error;
@@ -75,14 +92,18 @@ class TaskProvider with ChangeNotifier {
   static const String _cacheKeyPrefix = 'task_cache_';
   static const String _cacheKeyUsers = 'task_cache_users';
 
+  /// Structured error from the last list fetch, shown by the error/offline screens.
   AppError? get error => _error;
+  /// The quick filter whose results [tasks] currently holds or is loading.
   String? get tasksForFilter => _tasksForFilter;
+  /// The most recently requested quick filter (`my_tasks`, `overdue`, `today`, `sub_tasks`, ...).
   String? get lastQuickFilter => _lastQuickFilter;
 
   // True only during a user-initiated refresh (same-tab tap / pull-to-refresh).
   // Drives the shimmer placeholder even when cached data is already on screen,
   // without affecting silent background refreshes (resume / connectivity).
   bool _isRefreshing = false;
+  /// True only during a user-initiated refresh, so the shimmer shows even over cached data.
   bool get isRefreshing => _isRefreshing;
 
   // Quick filters whose last successful load (no search / filters) returned
@@ -99,10 +120,14 @@ class TaskProvider with ChangeNotifier {
       selectedFilters.isEmpty &&
       _knownEmptyFilters.contains(filter);
 
+  /// Tasks shown on the dashboard, kept separate from [tasks].
   List<TaskModel> get dashboardTasks => _dashboardTasks;
+  /// Whether the dashboard task fetch is in flight.
   bool get isDashboardTasksLoading => _isDashboardTasksLoading;
+  /// True when tasks are served from the Hive cache because there is no connectivity.
   bool get isOfflineMode => _isOfflineMode;
 
+  /// Listens for connectivity changes and re-fetches the last quick filter when the device comes back online after being offline.
   TaskProvider() {
     // When connectivity is restored, auto-resync the last viewed filter.
     _connectivitySub = ConnectivityService.instance.onInternetChanged.listen((isOnline) {
@@ -270,11 +295,13 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Expands or collapses the group named [groupName] in the grouped list.
   void toggleGroup(String groupName) {
     groupExpanded[groupName] = !(groupExpanded[groupName] ?? false);
     notifyListeners();
   }
 
+  /// Loads the user id to name map into [userNameCache] once; later calls are no-ops.
   Future<void> loadUserNames() async {
     if (_userNameCache.isNotEmpty) return;
 
@@ -291,6 +318,7 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Resets the current page to the first page without fetching.
   void resetPage() {
     _currentPage = 0;
   }
@@ -312,6 +340,7 @@ class TaskProvider with ChangeNotifier {
     );
   }
 
+  /// Moves to the previous page of the last quick filter, if there is one. [filter] is currently unused.
   Future<void> previousPage({String? filter}) async {
     if (_currentPage == 0) return;
     _currentPage--;
@@ -323,6 +352,12 @@ class TaskProvider with ChangeNotifier {
     );
   }
 
+  /// Loads a page of tasks across all projects for a quick filter (`my_tasks`,
+  /// `overdue`, `today`, `sub_tasks` or none), combined with [search], [filters]
+  /// and [groupBy]. Serves cached data first, then refreshes from Odoo; falls back
+  /// to the cache when offline. [forceRefresh] bypasses the in-flight guard and
+  /// resets to the first page unless [page] is given; [showShimmer] shows the
+  /// skeleton even over cached data. Superseded requests are discarded.
   Future<void> fetchAllTasks({
     bool forceRefresh = false,
     bool showShimmer = false,
@@ -870,6 +905,9 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Loads the tasks of project [projectId] into [tasks] (paged, honouring the
+  /// current search and filters). Switching projects clears the previous project's
+  /// tasks first. [filter] is an optional quick filter.
   Future<void> fetchTasks(
     int projectId, {
     bool forceRefresh = false,
@@ -993,6 +1031,7 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Returns the active subtasks of task [parentId], or an empty list on failure.
   Future<List<TaskModel>> fetchSubtasks(int parentId) async {
     try {
       await loadUserNames();
@@ -1046,6 +1085,7 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Returns all active tasks of project [projectId] (unpaged), or an empty list on failure.
   Future<List<TaskModel>> fetchTasksForProject(int projectId) async {
     try {
       await loadUserNames();
@@ -1129,6 +1169,7 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Reads a single task by id with fallback field sets for different Odoo versions. Returns null on failure.
   Future<TaskModel?> fetchTaskById(int taskId) async {
     try {
       await loadUserNames();
@@ -1217,6 +1258,7 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Returns the tasks with ids [dependencyIds] (a task's blocking dependencies), or an empty list when none or on failure.
   Future<List<TaskModel>> fetchBlockingTasks(List<int> dependencyIds) async {
     if (dependencyIds.isEmpty) return [];
     try {
@@ -1321,6 +1363,8 @@ class TaskProvider with ChangeNotifier {
     return newValues;
   }
 
+  /// Creates a task from [values] (Odoo field values, normalised and retried for
+  /// older servers). Returns the new task id, or null on failure with [errorMessage] set.
   Future<int?> createTask(Map<String, dynamic> values) async {
     _isLoading = true;
     _errorMessage = null;
@@ -1516,6 +1560,9 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Writes [values] to task [taskId] and returns the refreshed task, or null on
+  /// failure. Stage and project changes are applied optimistically and rolled back
+  /// if the write fails.
   Future<TaskModel?> updateTask(int taskId, Map<String, dynamic> values) async {
     // Optimistic update for kanban grouping fields (stage_id, project_id) so the
     // card sticks in the dropped column without waiting for the server round-trip.
@@ -1669,7 +1716,9 @@ class TaskProvider with ChangeNotifier {
   /// Result of a deleteTask call so the UI can tell the user whether the
   /// task was removed or archived as a fallback.
   static const int taskDeleteFailed = 0;
+  /// [deleteTask] result: the task was deleted.
   static const int taskDeleteUnlinked = 1;
+  /// [deleteTask] result: the task could not be deleted (linked records) and was archived instead.
   static const int taskDeleteArchived = 2;
 
   /// Deletes a task on the server. Falls back to archiving when Odoo
@@ -1760,6 +1809,7 @@ class TaskProvider with ChangeNotifier {
 
 
 
+  /// Returns the task stages (`id`, `name`) linked to project [projectId], or an empty list on failure.
   Future<List<Map<String, dynamic>>> fetchStages(int projectId) async {
     try {
       final result = await OdooSessionManager.safeCallKw({
@@ -1829,6 +1879,7 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Renames stage [stageId] to [name]. Returns whether the write succeeded.
   Future<bool> updateTaskStage(int stageId, String name) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -1853,6 +1904,7 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Deletes stage [stageId]. Returns whether the unlink succeeded.
   Future<bool> deleteTaskStage(int stageId) async {
     try {
       final result = await OdooSessionManager.safeCallKw({
@@ -1871,6 +1923,7 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Returns active internal users (`id`, `name`) for assignee pickers, or an empty list on failure.
   Future<List<Map<String, dynamic>>> fetchUsers() async {
     try {
       final result = await OdooSessionManager.safeCallKw({
@@ -1892,6 +1945,7 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Returns all project tags (`id`, `name`, `color`), or an empty list on failure.
   Future<List<Map<String, dynamic>>> fetchTags() async {
     try {
       final result = await OdooSessionManager.safeCallKw({
@@ -1909,6 +1963,8 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Returns the chatter messages (comments and notifications, newest first) of
+  /// record [resId] on [model], or an empty list on failure.
   Future<List<Map<String, dynamic>>> fetchMessages(
     int resId, {
     String model = 'project.task',
@@ -1947,6 +2003,8 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Posts a chatter message with [body] on record [resId] of [model], as an
+  /// internal note when [isInternal] is true. Returns whether it succeeded.
   Future<bool> postMessage(
     int resId,
     String body, {
@@ -1970,6 +2028,7 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Returns the follower records (with `partner_id`) of task [taskId], or an empty list on failure.
   Future<List<Map<String, dynamic>>> fetchFollowers(int taskId) async {
     try {
       final result = await _onTask({
@@ -2018,6 +2077,7 @@ class TaskProvider with ChangeNotifier {
   static bool _isInvalidFieldError(Object e) =>
       e.toString().toLowerCase().contains('invalid field');
 
+  /// Subscribes partner [partnerId] to task [taskId]. Returns whether it succeeded.
   Future<bool> addFollower(int taskId, int partnerId) async {
     try {
       // mail.followers is read-only for internal users; message_subscribe
@@ -2038,6 +2098,8 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Attaches a file to task [taskId]; [base64Data] is the base64-encoded content.
+  /// Returns whether the upload succeeded.
   Future<bool> uploadAttachment(
     int taskId,
     String fileName,
@@ -2064,6 +2126,7 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Deletes attachment [attachmentId]. Returns whether the unlink succeeded.
   Future<bool> deleteAttachment(int attachmentId) async {
     try {
       await _onTask({
@@ -2080,6 +2143,7 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Returns the attachments (`id`, `name`, `mimetype`) of task [taskId], or an empty list on failure.
   Future<List<Map<String, dynamic>>> fetchAttachments(int taskId) async {
     try {
       final result = await _onTask({
@@ -2100,6 +2164,9 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Returns `id`/`name` pairs of the open tasks in project [projectId] for task
+  /// pickers (for example when logging time). Cancelled and waiting tasks are
+  /// excluded where the server supports it; subtasks are named "Parent / Task".
   Future<List<Map<String, dynamic>>> fetchTasksForLookup(int projectId) async {
     // Task states that should not appear in the timesheet picker.
     // Done tasks stay visible because users sometimes log time against
@@ -2192,6 +2259,7 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Resets all task state and caches; called when the active account changes.
   void clearTasks() {
     _knownEmptyFilters.clear();
     _tasks = [];
@@ -2213,6 +2281,7 @@ class TaskProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Returns the base64 content of attachment [attachmentId], or null on failure.
   Future<String?> fetchAttachmentData(int attachmentId) async {
     try {
       final contentField = await OdooBinaryUtil.attachmentContentField();
@@ -2234,10 +2303,12 @@ class TaskProvider with ChangeNotifier {
     }
   }
 
+  /// Returns the current Odoo session, or null if there is none.
   Future<dynamic> getSession() async {
     return OdooSessionManager.getCurrentSession();
   }
 
+  /// Clears the list and reloads the last quick filter; called when the app returns to the foreground.
   void refreshOnResume() {
     _tasks = [];
     _isLoading = true;

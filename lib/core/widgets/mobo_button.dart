@@ -13,18 +13,24 @@ import '../utils/color_constants.dart';
 ///     transparent (light) / dark-card (dark) background.
 ///   * MoboButton.danger    — solid red background for destructive actions.
 class MoboButton extends StatelessWidget {
+  /// Button text.
   final String label;
+  /// Tap handler. A null value (or [isLoading]) renders the button disabled.
   final VoidCallback? onPressed;
+  /// Optional HugeIcons icon data shown before the label.
   final List<List<dynamic>>? leadingIcon;
+  /// Replaces the content with a loading indicator and disables the button.
   final bool isLoading;
 
   /// Text shown next to the spinner while [isLoading] (e.g. "Saving…",
   /// "Deleting…"). Defaults to [label], so callers that already swap their
   /// label while saving ("Saving...", "Logging...") get it shown as is.
   final String? loadingLabel;
+  /// When true the button stretches to the available width, otherwise it wraps its content.
   final bool fullWidth;
   final _MoboButtonVariant _variant;
 
+  /// Solid brand-coloured button.
   const MoboButton.primary({
     super.key,
     required this.label,
@@ -35,6 +41,7 @@ class MoboButton extends StatelessWidget {
     this.fullWidth = true,
   }) : _variant = _MoboButtonVariant.primary;
 
+  /// Outlined button for secondary actions.
   const MoboButton.secondary({
     super.key,
     required this.label,
@@ -45,6 +52,7 @@ class MoboButton extends StatelessWidget {
     this.fullWidth = true,
   }) : _variant = _MoboButtonVariant.secondary;
 
+  /// Solid red button for destructive actions.
   const MoboButton.danger({
     super.key,
     required this.label,
@@ -170,8 +178,10 @@ class MoboButton extends StatelessWidget {
   }
 }
 
+/// Visual variant of a [MoboButton].
 enum _MoboButtonVariant { primary, secondary, danger }
 
+/// Resolved background, foreground, border and disabled colours for a [MoboButton].
 class _MoboButtonColors {
   final Color background;
   final Color foreground;

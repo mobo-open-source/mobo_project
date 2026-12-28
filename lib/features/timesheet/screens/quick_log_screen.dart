@@ -15,6 +15,7 @@ import '../../project/provider/project_provider.dart';
 import '../../project/provider/task_provider.dart';
 import '../utils/timesheet_save_feedback.dart';
 
+/// Simplified form for logging time quickly: pick a project (and optionally a task), set hours and date, and save.
 class QuickLogScreen extends StatefulWidget {
   const QuickLogScreen({super.key});
 
@@ -22,6 +23,7 @@ class QuickLogScreen extends StatefulWidget {
   State<QuickLogScreen> createState() => _QuickLogScreenState();
 }
 
+/// State for [QuickLogScreen]; manages the form fields, task loading and save.
 class _QuickLogScreenState extends State<QuickLogScreen>
     with SingleTickerProviderStateMixin {
   final _descriptionController = TextEditingController();

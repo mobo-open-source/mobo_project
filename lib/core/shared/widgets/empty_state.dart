@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
+/// Generic empty-list placeholder showing a Lottie animation (or an icon), a title,
+/// an optional subtitle and an optional outlined action button.
 class EmptyState extends StatelessWidget {
   final String title;
   final String? subtitle;
+  /// Asset path of a Lottie animation. Falls back to [icon] if unset or if loading fails.
   final String? lottieAsset; // e.g. assets/lottie/empty_box.json
+  /// Fallback icon shown when no Lottie animation is available (defaults to an inbox icon).
   final IconData? icon;
+  /// Label of the action button; the button only shows when both this and [onAction] are set.
   final String? actionLabel;
   final VoidCallback? onAction;
   final EdgeInsetsGeometry padding;

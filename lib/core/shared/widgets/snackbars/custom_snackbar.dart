@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:mobo_project/core/utils/global_keys.dart';
 
+/// Visual style of a [CustomSnackbar]: selects icon and colours.
 enum SnackbarType { info, success, warning, error }
 
+/// Shows themed floating snackbars with a title, message and close button through the
+/// global scaffold messenger key, so no scaffold needs to be reachable from the caller's context.
+/// The `show*` helpers set a preset title, type and duration.
 class CustomSnackbar {
+  /// Shows a snackbar of the given [type] and replaces any one currently visible.
+  /// Silently does nothing if [context] is unmounted or the global messenger is unavailable.
   static void show({
     required BuildContext context,
     required String title,
@@ -105,6 +111,7 @@ class CustomSnackbar {
     }
   }
 
+  /// Shows a success snackbar with the default duration.
   static void showSuccess(BuildContext context, String message) {
     show(
       context: context,
@@ -114,6 +121,7 @@ class CustomSnackbar {
     );
   }
 
+  /// Shows an error snackbar for 5 seconds.
   static void showError(BuildContext context, String message) {
     show(
       context: context,
@@ -124,6 +132,7 @@ class CustomSnackbar {
     );
   }
 
+  /// Shows an info snackbar with the default duration.
   static void showInfo(BuildContext context, String message) {
     show(
       context: context,
@@ -133,6 +142,7 @@ class CustomSnackbar {
     );
   }
 
+  /// Shows a warning snackbar for 4 seconds.
   static void showWarning(BuildContext context, String message) {
     show(
       context: context,
@@ -143,6 +153,7 @@ class CustomSnackbar {
     );
   }
 
+  /// Shows the standard 'You are offline' error snackbar.
   static void showOffline(BuildContext context) {
     show(
       context: context,
@@ -153,6 +164,7 @@ class CustomSnackbar {
     );
   }
 
+  /// Shows the standard 'Server unreachable' error snackbar.
   static void showServerUnreachable(BuildContext context) {
     show(
       context: context,
@@ -164,6 +176,7 @@ class CustomSnackbar {
     );
   }
 
+  /// Shows a 'Network Error' snackbar with the given [message].
   static void showNetworkError(BuildContext context, String message) {
     show(
       context: context,
@@ -175,6 +188,7 @@ class CustomSnackbar {
   }
 }
 
+/// Body of the snackbar: tinted icon, title, message and close button.
 class _SnackBarContent extends StatelessWidget {
   final String title;
   final String message;
@@ -250,6 +264,7 @@ class _SnackBarContent extends StatelessWidget {
   }
 }
 
+/// Icon and colour set for one [SnackbarType] and brightness.
 class _SnackbarColors {
   final IconData icon;
   final Color iconColor;

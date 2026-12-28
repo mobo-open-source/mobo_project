@@ -3,9 +3,13 @@ import 'package:flutter/material.dart';
 /// Comprehensive error widget for missing Odoo modules
 /// Shows in list views with proper error message and retry functionality
 class ModuleNotInstalledError extends StatelessWidget {
+  /// Name of the missing Odoo module, shown in a pill under the title.
   final String moduleName;
+  /// Replaces the default explanatory message when provided.
   final String? customMessage;
+  /// Called when Retry is tapped. The button is hidden when null.
   final VoidCallback? onRetry;
+  /// Called when Contact Admin is tapped. The button is hidden when null.
   final VoidCallback? onContactSupport;
 
   const ModuleNotInstalledError({

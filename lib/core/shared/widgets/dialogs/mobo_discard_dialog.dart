@@ -13,7 +13,9 @@ import '../../../config/app_colors.dart';
 class MoboDiscardDialog extends StatelessWidget {
   final String title;
   final String message;
+  /// Label of the leave/discard button.
   final String confirmText;
+  /// Label of the stay button.
   final String cancelText;
 
   const MoboDiscardDialog({

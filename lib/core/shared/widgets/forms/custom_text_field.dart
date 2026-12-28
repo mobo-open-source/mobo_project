@@ -2,17 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mobo_project/core/config/app_colors.dart';
 
+/// Labeled text field with a filled, rounded style, an optional required marker and a primary-coloured focus ring.
 class CustomTextField extends StatelessWidget {
   final TextEditingController controller;
   final String labelText;
   final String? hintText;
   final String? Function(String?)? validator;
   final bool isDark;
+  /// Whether to draw a divider-coloured outline when not focused (transparent otherwise).
   final bool showBorder;
   final TextInputType? keyboardType;
   final int? maxLines;
+  /// Widget shown at the trailing end of the input.
   final Widget? suffixIcon;
   final ValueChanged<String>? onChanged;
+  /// Appends a red asterisk to the label.
   final bool isRequired;
 
   const CustomTextField({

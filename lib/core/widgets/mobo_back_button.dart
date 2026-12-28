@@ -6,6 +6,7 @@ import 'package:hugeicons/hugeicons.dart';
 /// adapts to light/dark via AppBar foreground colour). Falls back to
 /// `Navigator.maybePop` for safety on the root route.
 class MoboBackButton extends StatelessWidget {
+  /// Overrides the default behaviour of popping the current route.
   final VoidCallback? onPressed;
 
   const MoboBackButton({super.key, this.onPressed});

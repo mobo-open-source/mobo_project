@@ -5,7 +5,7 @@ import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mobo_project/feature/account/screens/switch_account_screen.dart';
+import 'package:mobo_project/features/account/screens/switch_account_screen.dart';
 
 void main() {
   setUpAll(() {

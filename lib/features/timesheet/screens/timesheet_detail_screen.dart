@@ -12,6 +12,7 @@ import '../model/timesheet_model.dart';
 import '../provider/timesheet_provider.dart';
 import 'timesheet_entry_screen.dart';
 
+/// Read-only detail view of one timesheet entry, with actions to edit or delete it.
 class TimesheetDetailScreen extends StatefulWidget {
   final TimesheetModel timesheet;
 
@@ -21,6 +22,7 @@ class TimesheetDetailScreen extends StatefulWidget {
   State<TimesheetDetailScreen> createState() => _TimesheetDetailScreenState();
 }
 
+/// State for [TimesheetDetailScreen]; holds the displayed entry and the delete-in-progress flag.
 class _TimesheetDetailScreenState extends State<TimesheetDetailScreen> {
   late TimesheetModel timesheet;
   bool _isLoading = true;

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../config/app_colors.dart';
 
+/// Shorthand color constants used by widgets, with [primaryRed] resolving to the
+/// brand color from [AppColors].
 class ColorConstants {
   static const Color primaryRed = AppColors.primary;
   static const Color mainWhite = Colors.white;
