@@ -8,6 +8,9 @@ import '../../../core/services/odoo_session_manager.dart';
 
 // Using raw maps for companies to avoid model dependency and ensure UI compatibility
 
+/// Tracks the companies available to the current Odoo user, the active company and the set of
+/// allowed companies sent as `allowed_company_ids` in RPC context. Caches the list per session and
+/// queues a company switch locally when the server cannot be reached.
 class CompanyProvider extends ChangeNotifier {
   List<Map<String, dynamic>> _companies = [];
   int? _selectedCompanyId;
@@ -33,13 +36,20 @@ class CompanyProvider extends ChangeNotifier {
 
   static const _cacheKey = 'cached_company_list_v1';
 
+  /// Companies the user may access, as raw maps from Odoo (including `id` and `name`).
   List<Map<String, dynamic>> get companies => _companies;
+  /// Id of the active company, or null when none is loaded.
   int? get selectedCompanyId => _selectedCompanyId;
+  /// Ids of the companies currently allowed in RPC context; always includes the active company once one is selected.
   List<int> get selectedAllowedCompanyIds => _selectedAllowedCompanyIds;
+  /// Whether the company list is being loaded.
   bool get isLoading => _loading;
+  /// Whether a company switch is in progress.
   bool get isSwitching => _switching;
+  /// Message for the last failed load or switch, or null.
   String? get error => _error;
 
+  /// The entry in [companies] for [selectedCompanyId], or null.
   Map<String, dynamic>? get selectedCompany {
     if (_selectedCompanyId == null) return null;
     try {
@@ -148,6 +158,9 @@ class CompanyProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Loads the user's companies and active company from the Odoo session (showing the cached
+  /// list first), and retries with backoff on failure. A call made while a load is running is
+  /// re-run once the current one finishes.
   Future<void> initialize() async {
     if (_loading) {
       _rerunQueued = true;
@@ -414,6 +427,9 @@ class CompanyProvider extends ChangeNotifier {
     }
   }
 
+  /// Makes [companyId] the active company, writing it to the user record on the server and
+  /// updating the local session context. Returns true if applied on the server, false if it was
+  /// only queued locally (e.g. offline) or failed.
   Future<bool> switchCompany(int companyId) async {
 
     if (_selectedCompanyId == companyId) return true;

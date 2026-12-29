@@ -3,7 +3,11 @@ import 'app_exceptions.dart';
 import 'dart:io';
 import 'dart:async';
 
+/// Converts arbitrary errors (connectivity exceptions, socket/timeout errors and
+/// session-expiry messages) into typed [AppException]s with user-friendly text.
 class ErrorMapper {
+  /// Maps [error] to the matching [AppException], keeping the original as its
+  /// `cause`. Unrecognised errors become an [UnknownException].
   static AppException toAppException(Object error, [StackTrace? stack]) {
     // Connectivity
     if (error is NoInternetException) {

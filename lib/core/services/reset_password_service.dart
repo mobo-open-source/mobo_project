@@ -1,9 +1,20 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
+import 'device_user_agent.dart';
+
 /// Service for handling Odoo password reset flows via web and RPC.
 class ResetPasswordService {
   /// Initiates a password reset email request to the Odoo server.
+  ///
+  /// Tries the Odoo web reset-password form first (reading its CSRF token and
+  /// cookies), then probes other known reset endpoints, and finally falls back to
+  /// calling `res.users.reset_password` over JSON-RPC.
+  ///
+  /// Never throws. Returns a map with a `success` bool and a user-facing
+  /// `message`; network and timeout errors are reported as `success: false`.
+  /// Some fallback paths cannot verify the outcome and report success with a
+  /// neutral "if the email exists" message.
   static Future<Map<String, dynamic>> sendResetPasswordEmail({
     required String serverUrl,
     required String database,
@@ -45,8 +56,7 @@ class ResetPasswordService {
               .get(
                 Uri.parse('$cleanUrl$endpoint?db=$database'),
                 headers: {
-                  'User-Agent':
-                      'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36',
+                  'User-Agent': DeviceUserAgent.value,
                   'Accept':
                       'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
                   'Accept-Language': 'en-US,en;q=0.5',
@@ -100,8 +110,7 @@ class ResetPasswordService {
       );
       final headers = {
         'Content-Type': 'application/x-www-form-urlencoded',
-        'User-Agent':
-            'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36',
+        'User-Agent': DeviceUserAgent.value,
         'Accept':
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
         'Accept-Language': 'en-US,en;q=0.5',
@@ -295,6 +304,7 @@ class ResetPasswordService {
     }
   }
 
+  /// Whether a lower-cased reset-form response body looks like a success page.
   static bool _containsSuccessIndicators(String responseBody) {
     return responseBody.contains('password reset') ||
         responseBody.contains('email sent') ||
@@ -304,6 +314,7 @@ class ResetPasswordService {
         responseBody.contains('email has been sent');
   }
 
+  /// Whether a lower-cased reset-form response body looks like an error page.
   static bool _containsErrorIndicators(String responseBody) {
     return responseBody.contains('user not found') ||
         responseBody.contains('invalid email') ||
@@ -319,6 +330,9 @@ class ResetPasswordService {
     ).hasMatch(email);
   }
 
+  /// Builds the form fields to submit to the reset form: the login, database and
+  /// redirect, plus any CSRF or token fields found in [html] (hidden inputs, the
+  /// `csrf-token` meta tag, or inline JavaScript).
   static Map<String, String> _extractAllFormData(
     String html,
     String login,
@@ -391,6 +405,8 @@ class ResetPasswordService {
     return formData;
   }
 
+  /// Fallback that calls `res.users.reset_password` through `/web/dataset/call_kw`;
+  /// if that is inconclusive it retries through [_tryWebInterfaceReset].
   static Future<Map<String, dynamic>> _tryDirectApiReset(
     String cleanUrl,
     String database,
@@ -420,6 +436,7 @@ class ResetPasswordService {
               'Content-Type': 'application/json',
               'Accept': 'application/json',
               'Cookie': 'session_id=; frontend_lang=en_US',
+              'User-Agent': DeviceUserAgent.value,
             },
             body: jsonEncode(rpcBody),
           )
@@ -462,6 +479,8 @@ class ResetPasswordService {
     }
   }
 
+  /// Loads `/web/login` and `/web/reset_password` to pick up cookies and tokens,
+  /// then submits the reset form as a browser would.
   static Future<Map<String, dynamic>> _tryWebInterfaceReset(
     String cleanUrl,
     String database,
@@ -475,8 +494,7 @@ class ResetPasswordService {
           .get(
             Uri.parse('$loginUrl?redirect=/web/login'),
             headers: {
-              'User-Agent':
-                  'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36',
+              'User-Agent': DeviceUserAgent.value,
               'Accept':
                   'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
             },
@@ -495,8 +513,7 @@ class ResetPasswordService {
           .get(
             Uri.parse('$resetUrl?redirect=/web/login'),
             headers: {
-              'User-Agent':
-                  'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36',
+              'User-Agent': DeviceUserAgent.value,
               'Accept':
                   'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
               if (cookies.isNotEmpty)
@@ -527,8 +544,7 @@ class ResetPasswordService {
 
       final postHeaders = {
         'Content-Type': 'application/x-www-form-urlencoded',
-        'User-Agent':
-            'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36',
+        'User-Agent': DeviceUserAgent.value,
         'Accept':
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
         'Origin': cleanUrl,
@@ -592,6 +608,7 @@ class ResetPasswordService {
     }
   }
 
+  /// Parses a `Set-Cookie` header into a name-to-value map, dropping attributes.
   static Map<String, String> _parseCookies(String cookieHeader) {
     final Map<String, String> cookies = {};
     final cookieParts = cookieHeader.split(',');

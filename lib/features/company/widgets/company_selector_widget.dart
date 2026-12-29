@@ -13,7 +13,9 @@ import '../../../core/utils/global_keys.dart';
 /// A comprehensive company selector widget with two modes:
 /// 2. Expanded mode: Bottom sheet with multi-select for allowed companies
 class CompanySelectorWidget extends StatefulWidget {
+  /// Whether the selector also offers multi-select of allowed companies.
   final bool showMultiSelect;
+  /// Called after the active company has been changed.
   final VoidCallback? onCompanyChanged;
 
   const CompanySelectorWidget({
@@ -26,6 +28,7 @@ class CompanySelectorWidget extends StatefulWidget {
   State<CompanySelectorWidget> createState() => _CompanySelectorWidgetState();
 }
 
+/// State for [CompanySelectorWidget]; (re)initializes [CompanyProvider] when the session changes.
 class _CompanySelectorWidgetState extends State<CompanySelectorWidget> {
   // Tracks which session (userId@serverUrl) we last initialised for.
   // Null = not yet initialised. On account switch the tuple changes, so the
@@ -329,12 +332,14 @@ class _CompanySelectorWidgetState extends State<CompanySelectorWidget> {
       },
     );
   }
+  /// Returns the text inside the first pair of parentheses of [name], or [name] itself if there is none.
   String formatCompanyName(String name) {
     final match = RegExp(r'\(([^)]+)\)').firstMatch(name);
     return match != null ? match.group(1)! : name;
   }
 }
 
+/// Content of the company selector popup: the company list with selection and apply/reset actions.
 class _CompanyDropdownContent extends StatefulWidget {
   final CompanyProvider provider;
   final VoidCallback? onCompanyChanged;
@@ -351,6 +356,7 @@ class _CompanyDropdownContent extends StatefulWidget {
       _CompanyDropdownContentState();
 }
 
+/// State for [_CompanyDropdownContent]; holds the pending (not yet applied) selection.
 class _CompanyDropdownContentState extends State<_CompanyDropdownContent> {
   late int _tempSelectedCompanyId;
   late Set<int> _tempAllowedCompanyIds;

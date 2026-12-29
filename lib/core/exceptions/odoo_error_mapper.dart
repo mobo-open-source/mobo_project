@@ -12,6 +12,10 @@ class OdooErrorMapper {
   static const String fallbackMessage =
       'An unexpected server error occurred. Please try again or contact support.';
 
+  /// Returns a user-friendly message for [error]: connectivity problems, models
+  /// missing on the server (with a hint about which Odoo app to install), 404s,
+  /// access denied, invalid sessions and missing databases. Falls back to
+  /// [fallbackMessage].
   static String toUserMessage(Object error) {
     final raw = error.toString();
 

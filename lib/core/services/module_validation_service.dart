@@ -4,6 +4,7 @@ import './odoo_session_manager.dart';
 /// Service to validate that required Odoo modules are installed
 class ModuleValidationService {
   ModuleValidationService._();
+  /// The shared singleton instance.
   static final ModuleValidationService instance = ModuleValidationService._();
 
   static const String _cacheKeyPrefix = 'module_validation_';
@@ -20,6 +21,12 @@ class ModuleValidationService {
 
   /// Check if required modules are installed
   /// Returns a map of module names to installation status
+  ///
+  /// Keys are the technical module names `project` and `hr_timesheet`. Results
+  /// are cached in [SharedPreferences] per server URL for 24 hours; pass
+  /// [forceRefresh] to bypass the cache. A module that cannot be checked (for
+  /// example a user without access to `ir.module.module`) is assumed installed.
+  /// Returns an empty map if the check fails entirely.
   Future<Map<String, bool>> validateRequiredModules({
     bool forceRefresh = false,
   }) async {
@@ -69,7 +76,12 @@ class ModuleValidationService {
         'args': [
           [
             ['name', '=', moduleName],
-            ['state', '=', 'installed'],
+            // An administrator may be upgrading it right now.
+            [
+              'state',
+              'in',
+              ['installed', 'to upgrade'],
+            ],
           ],
         ],
         'kwargs': {},
@@ -84,12 +96,16 @@ class ModuleValidationService {
   }
 
   /// Check if Project module is installed
+  ///
+  /// Uses [validateRequiredModules]; `false` if the result has no `project` entry.
   Future<bool> isProjectInstalled({bool forceRefresh = false}) async {
     final status = await validateRequiredModules(forceRefresh: forceRefresh);
     return status['project'] ?? false;
   }
 
   /// Get a user-friendly message about missing modules
+  ///
+  /// Returns an empty string when [moduleStatus] reports nothing missing.
   String getMissingModulesMessage(Map<String, bool> moduleStatus) {
     final missing = <String>[];
 
@@ -161,7 +177,8 @@ class ModuleValidationService {
     } catch (e) {}
   }
 
-  /// Clear cached module status for a specific server or all
+  /// Clear cached module status for [serverUrl], or for all servers if it is
+  /// null or empty. Errors are ignored.
   Future<void> clearCache({String? serverUrl}) async {
     try {
       final prefs = await SharedPreferences.getInstance();

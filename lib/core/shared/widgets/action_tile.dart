@@ -10,9 +10,12 @@ import '../../config/app_colors.dart';
 /// The [destructive] flag tints the icon and text red.
 class ActionTile extends StatelessWidget {
   final String title;
+  /// Secondary line shown under the title.
   final String subtitle;
+  /// HugeIcons icon data for the leading icon.
   final List<List<dynamic>> icon;
   final VoidCallback? onTap;
+  /// Replaces the default chevron at the end of the tile.
   final Widget? trailing;
   final bool destructive;
 

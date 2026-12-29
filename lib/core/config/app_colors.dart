@@ -86,7 +86,7 @@ class AppColors {
   static const Color activityToday      = Color(0xFFD97706);
   static const Color activityTodayBg    = Color(0xFFFFF3CD);
 
-  // ─── Task Stage Colors (fieldservice-specific) ────────────────────────────
+  // ─── Task Stage Colors (project task stages) ────────────────────────────
   static const Color taskInProgress   = Color(0xFF06B6D4);
   static const Color taskDone         = Color(0xFF22C55E);
   static const Color taskNew          = Color(0xFF3B82F6);
@@ -124,18 +124,28 @@ class AppColors {
   static const Color buttonDisabledFg      = Color(0xFFFFFFFF); // white
 
   // ─── Convenience helpers ──────────────────────────────────────────────────
+  /// Scaffold background for the given brightness.
   static Color scaffold(bool isDark)        => isDark ? scaffoldDark   : scaffoldLight;
+  /// Card surface color for the given brightness.
   static Color card(bool isDark)            => isDark ? cardDark       : surfaceLight;
+  /// Text field fill color for the given brightness.
   static Color inputFill(bool isDark)       => isDark ? inputFillDark  : inputFillLight;
+  /// Divider color for the given brightness.
   static Color divider(bool isDark)         => isDark ? dividerDark    : dividerLight;
+  /// Disabled button background for the given brightness.
   static Color buttonDisabledBg(bool isDark) =>
       isDark ? buttonDisabledBgDark : buttonDisabledBgLight;
 }
 
 // Top-level aliases — existing files using bare `primaryColor` / `fillColor`
 // / `backgroundColor` / `whiteColor` / `blackColor` continue to compile.
+/// Top-level alias of [AppColors.primary].
 const Color primaryColor    = AppColors.primary;
+/// Top-level alias for white.
 final Color whiteColor      = Colors.white;
+/// Top-level alias of [AppColors.scaffoldLight].
 final Color backgroundColor = AppColors.scaffoldLight;
+/// Top-level alias of [AppColors.inputFillLight].
 final Color fillColor       = AppColors.inputFillLight;
+/// Top-level alias for `Colors.black87`.
 final Color blackColor      = Colors.black87;

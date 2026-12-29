@@ -8,6 +8,7 @@ import '../../../core/services/biometric_service.dart';
 /// App lock screen that prompts for biometric authentication
 /// Displayed when app is locked and biometric authentication is enabled
 class AppLockScreen extends StatefulWidget {
+  /// Called after biometric authentication succeeds.
   final VoidCallback? onAuthenticationSuccess;
 
   const AppLockScreen({super.key, this.onAuthenticationSuccess});

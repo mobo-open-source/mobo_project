@@ -4,13 +4,14 @@ import 'package:mobo_project/core/utils/color_constants.dart';
 
 /// Animated checkbox row for boolean form fields.
 ///
-/// Matches the mobo_crm MoboCheckbox pattern:
+/// Features:
 /// - Animated fill/border transition (150 ms)
 /// - Primary red when checked, white tick (light and dark)
 /// - Optional [subtitle] for extra context
 /// - Tap anywhere on the row to toggle
 class MoboCheckboxField extends StatelessWidget {
   final String label;
+  /// Secondary text shown under [label].
   final String? subtitle;
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -69,7 +70,8 @@ class MoboCheckboxField extends StatelessWidget {
   }
 }
 
-/// Internal animated checkbox — ported from mobo_crm MoboCheckbox.
+/// Internal animated checkbox.
+/// Animated square checkbox used by [MoboCheckboxField]; fills with the brand colour when checked and tints on hover.
 class _MoboCheckbox extends StatefulWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;

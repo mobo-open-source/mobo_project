@@ -31,6 +31,8 @@ import 'package:mobo_project/core/shared/widgets/filters/active_filters_badge.da
 import 'package:mobo_project/core/shared/widgets/filters/group_by_pill.dart';
 import 'package:mobo_project/core/shared/widgets/pagination/pagination_controls.dart';
 
+/// Main timesheet list: search, filters, group-by, pagination, pull-to-refresh, and a floating button
+/// to start a timer or add an entry manually.
 class TimesheetListScreen extends StatefulWidget {
   const TimesheetListScreen({super.key});
 
@@ -38,6 +40,7 @@ class TimesheetListScreen extends StatefulWidget {
   State<TimesheetListScreen> createState() => _TimesheetListScreenState();
 }
 
+/// State for [TimesheetListScreen]; manages the debounced search and expanded group state.
 class _TimesheetListScreenState extends State<TimesheetListScreen> {
   final TextEditingController _searchController = TextEditingController();
   final Map<String, bool> _groupExpanded = {};
@@ -1068,7 +1071,9 @@ class _TimesheetListScreenState extends State<TimesheetListScreen> {
 /// Expandable Floating Action Button for selecting recording type.
 class ExpandableFab extends StatefulWidget {
   final bool isDark;
+  /// Called when the timer option is chosen.
   final VoidCallback onTimerTap;
+  /// Called when the manual-entry option is chosen.
   final VoidCallback onManualTap;
 
   const ExpandableFab({
@@ -1082,6 +1087,7 @@ class ExpandableFab extends StatefulWidget {
   State<ExpandableFab> createState() => _ExpandableFabState();
 }
 
+/// State for [ExpandableFab]; drives the expand/collapse animation.
 class _ExpandableFabState extends State<ExpandableFab>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
@@ -1238,6 +1244,7 @@ class _ExpandableFabState extends State<ExpandableFab>
 
 // ── Reusable tile for project / task rows ────────────────────────────────────
 
+/// Tappable row for a project or task in the timer-start picker sheet.
 class _ProjectTaskTile extends StatelessWidget {
   final IconData icon;
   final String title;

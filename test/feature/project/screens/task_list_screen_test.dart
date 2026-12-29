@@ -4,13 +4,13 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:mobo_project/feature/project/screens/task_list_screen.dart';
-import 'package:mobo_project/feature/project/provider/task_provider.dart';
-import 'package:mobo_project/base_app/features/profile/providers/profile_provider.dart';
-import 'package:mobo_project/base_app/features/company/providers/company_provider.dart';
-import 'package:mobo_project/base_app/core/theme/theme_provider.dart';
-import 'package:mobo_project/base_app/core/services/session_service.dart';
-import 'package:mobo_project/feature/project/model/task_model.dart';
+import 'package:mobo_project/features/project/screens/task_list_screen.dart';
+import 'package:mobo_project/features/project/provider/task_provider.dart';
+import 'package:mobo_project/features/profile/providers/profile_provider.dart';
+import 'package:mobo_project/features/company/providers/company_provider.dart';
+import 'package:mobo_project/core/theme/theme_provider.dart';
+import 'package:mobo_project/core/services/session_service.dart';
+import 'package:mobo_project/features/project/model/task_model.dart';
 
 @GenerateNiceMocks([
   MockSpec<TaskProvider>(),
@@ -20,7 +20,7 @@ import 'package:mobo_project/feature/project/model/task_model.dart';
   MockSpec<TimesheetProvider>(),
 ])
 import 'task_list_screen_test.mocks.dart';
-import 'package:mobo_project/feature/timesheet/provider/timesheet_provider.dart';
+import 'package:mobo_project/features/timesheet/provider/timesheet_provider.dart';
 
 void main() {
   setUpAll(() {
@@ -48,6 +48,9 @@ void main() {
     when(mockTaskProvider.itemsPerPage).thenReturn(40);
     when(mockTaskProvider.selectedFilters).thenReturn({});
     when(mockTaskProvider.selectedGroupBy).thenReturn(null);
+    // The screen only renders the list once the loaded tasks belong to the
+    // current tab ('My Tasks' by default).
+    when(mockTaskProvider.tasksForFilter).thenReturn('my_tasks');
 
     when(mockProfileProvider.userAvatar).thenReturn(null);
     when(mockProfileProvider.isProjectManager).thenReturn(false);
@@ -120,7 +123,8 @@ void main() {
     when(mockTaskProvider.isLoading).thenReturn(true);
 
     await tester.pumpWidget(createWidgetUnderTest());
-    await tester.pump();
+    // Also lets the delayed background prefetch (800ms) run.
+    await tester.pump(const Duration(seconds: 1));
 
     // Verify the widget tree exists and renders the screen
     expect(find.byType(TaskListScreen), findsOneWidget);

@@ -8,6 +8,7 @@ import 'package:mobo_project/core/shared/widgets/app_empty_state.dart';
 import '../provider/timesheet_provider.dart';
 import '../model/timesheet_model.dart';
 
+/// Report screen that aggregates logged hours by week or month and shows a total plus one card per period.
 class TimesheetReportScreen extends StatefulWidget {
   const TimesheetReportScreen({super.key});
 
@@ -15,6 +16,7 @@ class TimesheetReportScreen extends StatefulWidget {
   State<TimesheetReportScreen> createState() => _TimesheetReportScreenState();
 }
 
+/// State for [TimesheetReportScreen]; tracks the weekly/monthly selection and builds the report rows.
 class _TimesheetReportScreenState extends State<TimesheetReportScreen> {
   String _period = 'weekly'; // weekly, monthly
 

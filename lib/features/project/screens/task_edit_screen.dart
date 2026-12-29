@@ -22,10 +22,16 @@ import '../provider/project_provider.dart';
 import '../widgets/multi_select_tags_dropdown.dart';
 import '../widgets/attachment_widget.dart';
 
+/// Form for creating a task, or editing [task] when one is given (name, project,
+/// stage, assignees, tags, deadline, priority, description and attachments).
 class TaskEditScreen extends StatefulWidget {
+  /// Project the task belongs to; when set, the project picker is limited to it.
   final ProjectModel? project;
+  /// Task to edit; null to create a new one.
   final TaskModel? task;
+  /// Project id to preselect when creating a task.
   final int? initialProjectId;
+  /// Stage id to preselect when creating a task.
   final int? initialStageId;
   /// Pre-fill the task name, e.g. from a voice-captured phrase.
   final String? initialName;

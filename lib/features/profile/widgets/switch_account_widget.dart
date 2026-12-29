@@ -5,6 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:mobo_project/app/app_entry.dart';
+import 'package:odoo_rpc/odoo_rpc.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/services/session_service.dart';
@@ -15,6 +16,7 @@ import '../../login/pages/credentials_screen.dart';
 import '../../account/screens/switch_account_screen.dart';
 import '../../../core/routing/page_transition.dart';
 
+/// Expandable "Switch Accounts" tile listing the other stored accounts, to switch to one or open the add-account flow.
 class SwitchAccountWidget extends StatelessWidget {
   const SwitchAccountWidget({super.key});
 
@@ -402,9 +404,7 @@ class SwitchAccountWidget extends StatelessWidget {
         Navigator.pop(context); // Close loading dialog
 
         // Handle re-authentication case
-        if (e.toString().toLowerCase().contains('authentication') ||
-            e.toString().toLowerCase().contains('password') ||
-            e.toString().toLowerCase().contains('credentials')) {
+        if (_needsSignIn(e)) {
           Navigator.push(
             context,
             dynamicRoute(
@@ -425,6 +425,22 @@ class SwitchAccountWidget extends StatelessWidget {
         }
       }
     }
+  }
+
+  /// Whether [e] means the account has to sign in again: Odoo refused its
+  /// password, or none is saved. A server that failed to answer is neither.
+  bool _needsSignIn(Object e) {
+    if (e is OdooException) {
+      final error = e.error;
+      final data = error is Map ? error['data'] : null;
+      return error == 'Authentication failed' ||
+          (data is Map && '${data['name']}'.endsWith('AccessDenied'));
+    }
+    if (e is FormatException) return false;
+    final message = e.toString().toLowerCase();
+    return message.contains('authentication') ||
+        message.contains('password') ||
+        message.contains('credentials');
   }
 
   Future<void> _performDirectAccountSwitch(

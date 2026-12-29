@@ -1,3 +1,4 @@
+/// A task tag (`project.tags`) with its Odoo colour index.
 class TaskTag {
   final int id;
   final String name;
@@ -5,6 +6,7 @@ class TaskTag {
 
   TaskTag({required this.id, required this.name, required this.color});
 
+  /// Restores a tag from a cached or Odoo tag map.
   factory TaskTag.fromJson(Map<String, dynamic> json) {
     return TaskTag(
       id: json['id'],
@@ -13,9 +15,14 @@ class TaskTag {
     );
   }
 
+  /// Serialises this tag to a plain map for local caching.
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'color': color};
 }
 
+/// A task (`project.task`) as used by the task list, kanban, detail and edit screens.
+///
+/// Covers the fields that differ between Odoo versions (`user_id` vs `user_ids`,
+/// `kanban_state` vs `state`), subtasks, dependencies and recurrence.
 class TaskModel {
   final int id;
   final String name;
@@ -101,6 +108,7 @@ class TaskModel {
     this.tags = const [],
   });
 
+  /// Returns a copy of this task with the supplied fields replaced.
   TaskModel copyWith({
     int? id,
     String? name,
@@ -179,6 +187,8 @@ class TaskModel {
     );
   }
 
+  /// Builds a task from an Odoo `read`/`search_read` record, tolerating fields that
+  /// are missing on older or newer Odoo versions.
   factory TaskModel.fromOdoo(Map<String, dynamic> json) {
     // Robust parsing for user_id which is missing in Odoo 18
     int? userIdValue;

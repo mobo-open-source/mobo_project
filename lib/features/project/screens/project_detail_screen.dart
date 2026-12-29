@@ -11,7 +11,10 @@ import '../model/project_model.dart';
 import '../widgets/chatter_widget.dart';
 import 'project_milestone_screen.dart';
 
+/// Read-only overview of [project]: key details, milestone progress, customer
+/// satisfaction and the chatter, with shortcuts to its dashboard, tasks and milestones.
 class ProjectDetailScreen extends StatefulWidget {
+  /// Project to display.
   final ProjectModel project;
 
   const ProjectDetailScreen({super.key, required this.project});
@@ -443,6 +446,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
   }
 }
 
+/// One labelled row (icon, label, value, optional tap action) in the project overview.
 class _DetailItem {
   final dynamic icon;
   final String label;

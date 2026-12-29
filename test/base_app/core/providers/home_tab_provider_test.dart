@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobo_project/base_app/core/providers/home_tab_provider.dart';
+import 'package:mobo_project/core/providers/home_tab_provider.dart';
 
 void main() {
   group('HomeTabProvider', () {

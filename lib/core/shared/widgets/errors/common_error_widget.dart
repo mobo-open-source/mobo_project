@@ -5,10 +5,15 @@ import '../empty_state.dart';
 /// Common error widget with Lottie animation for better UX
 /// Can be used across the app for consistent error display
 class CommonErrorWidget extends StatelessWidget {
+  /// Heading of the error screen.
   final String title;
+  /// Explanatory body text.
   final String message;
+  /// Called when Retry is tapped. The button is hidden when null.
   final VoidCallback? onRetry;
+  /// Called when Contact Support is tapped. The button is hidden when null.
   final VoidCallback? onContactSupport;
+  /// Category that selects the colours, animation and fallback icon.
   final ErrorType errorType;
 
   const CommonErrorWidget({
@@ -306,8 +311,10 @@ class CommonErrorWidget extends StatelessWidget {
   }
 }
 
+/// Category of failure displayed by [CommonErrorWidget].
 enum ErrorType { moduleNotInstalled, network, server, noData, general }
 
+/// Colours, fallback icon and optional hint text that style one [ErrorType].
 class _ErrorConfig {
   final Color primaryColor;
   final Color backgroundColor;

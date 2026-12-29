@@ -13,6 +13,8 @@ import '../provider/task_provider.dart';
 import '../widgets/task_list_tile.dart';
 import 'project_task_detail_screen.dart';
 
+/// Screen listing the current user's tasks (the `my_tasks` quick filter), with a
+/// kanban/list view toggle, company selector and profile shortcut.
 class MyTasksScreen extends StatefulWidget {
   const MyTasksScreen({super.key});
 

@@ -14,7 +14,10 @@ import '../provider/project_provider.dart';
 import '../../../features/profile/providers/profile_provider.dart';
 import '../../../features/company/providers/company_provider.dart';
 
+/// Form for creating a project, or editing [project] when one is given
+/// (name, alias, timesheet and billable settings).
 class ProjectEditScreen extends StatefulWidget {
+  /// Project to edit; null to create a new one.
   final ProjectModel? project;
   /// Pre-fill the project name, e.g. from a voice-captured phrase.
   final String? initialName;

@@ -18,13 +18,14 @@ class MoboDropdownOptionTile extends StatelessWidget {
   /// shown after it.
   final Widget? trailing;
 
+  /// Whether this option is the current selection.
   final bool isSelected;
   final VoidCallback? onTap;
 
   /// Overrides the ambient theme for popups that are always light (or dark).
   final bool? isDark;
 
-  /// Defaults match the CRM tile; a list that sizes its popup from a fixed row
+  /// Defaults suit a standard list; a list that sizes its popup from a fixed row
   /// height passes its own.
   final EdgeInsetsGeometry padding;
   final double fontSize;

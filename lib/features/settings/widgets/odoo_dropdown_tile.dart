@@ -2,16 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:mobo_project/core/shared/widgets/forms/mobo_dropdown_option_tile.dart';
 
+/// Settings list row for choosing one value from options loaded from Odoo (language, currency, timezone),
+/// with a loading state and a "last updated" hint.
 class OdooDropdownTile extends StatelessWidget {
   final String title;
   final String subtitle;
+  /// HugeIcons icon data shown at the start of the row.
   final List<List<dynamic>> icon;
+  /// Currently selected value, matched against each option's [valueKey].
   final String? selectedValue;
+  /// Available options as maps containing [displayKey] and [valueKey].
   final List<Map<String, dynamic>> options;
   final bool isLoading;
+  /// Called with the chosen option's [valueKey] value.
   final Function(String?) onChanged;
+  /// Key in each option map holding the text to show.
   final String displayKey;
+  /// Key in each option map holding the value to select.
   final String valueKey;
+  /// When the options were last refreshed, shown as a relative time.
   final DateTime? lastUpdated;
 
   const OdooDropdownTile({

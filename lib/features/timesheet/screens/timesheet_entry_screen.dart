@@ -22,7 +22,10 @@ import '../../project/provider/project_provider.dart';
 import '../../project/provider/task_provider.dart';
 import '../utils/timesheet_save_feedback.dart';
 
+/// Form for creating a timesheet entry, or editing one when [timesheet] is given: project, task,
+/// description, date, duration and status.
 class TimesheetEntryScreen extends StatefulWidget {
+  /// Entry to edit; null to create a new one.
   final TimesheetModel? timesheet;
   /// Pre-fill the description field, e.g. from a voice-captured phrase.
   final String? initialDescription;
@@ -32,6 +35,7 @@ class TimesheetEntryScreen extends StatefulWidget {
   State<TimesheetEntryScreen> createState() => _TimesheetEntryScreenState();
 }
 
+/// State for [TimesheetEntryScreen]; manages the form fields, task loading and save.
 class _TimesheetEntryScreenState extends State<TimesheetEntryScreen> {
   final _formKey = GlobalKey<FormState>();
   final _descriptionController = TextEditingController();

@@ -31,7 +31,7 @@ class BiometricService {
         return false;
       }
 
-      // Supported AND at least one biometric enrolled (as in the helpdesk app).
+      /// Supported AND at least one biometric enrolled.
       final enrolled = await _localAuth!.getAvailableBiometrics();
       return enrolled.isNotEmpty;
     } on PlatformException catch (_) {
@@ -56,13 +56,17 @@ class BiometricService {
     }
   }
 
-  /// Check if biometric authentication is enabled in app settings
+  /// Check if biometric authentication is enabled in app settings.
+  ///
+  /// Reads the `biometric_enabled` flag from [SharedPreferences]; `false` if unset.
   static Future<bool> isBiometricEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool('biometric_enabled') ?? false;
   }
 
-  /// Enable or disable biometric authentication in app settings
+  /// Enable or disable biometric authentication in app settings.
+  ///
+  /// Persists the `biometric_enabled` flag in [SharedPreferences].
   static Future<void> setBiometricEnabled(bool enabled) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('biometric_enabled', enabled);
@@ -71,6 +75,9 @@ class BiometricService {
 
   /// Perform biometric authentication
   /// Returns true if authentication succeeds, false otherwise
+  ///
+  /// Biometric-only (no device PIN fallback). Never throws: unavailability, user
+  /// cancellation and platform errors all yield `false`.
   static Future<bool> authenticateWithBiometrics({
     String reason = 'Please authenticate to access the app',
   }) async {
@@ -184,7 +191,10 @@ class BiometricService {
     }
   }
 
-  /// Initialize the biometric service
+  /// Initialize the biometric service.
+  ///
+  /// Optional warm-up of the underlying `LocalAuthentication` instance; errors
+  /// are ignored.
   static Future<void> initialize() async {
     try {
       await _ensureInitialized();

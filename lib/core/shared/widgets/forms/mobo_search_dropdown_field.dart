@@ -5,10 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mobo_project/core/config/app_colors.dart';
 import 'package:mobo_project/core/shared/widgets/forms/mobo_dropdown_option_tile.dart';
 
-/// Labeled single-select searchable dropdown matching the mobo/CRM design system.
+/// Labeled single-select searchable dropdown in the app's design style.
 ///
-/// Uses [DropdownSearch] for an inline popup with search — exactly matching the
-/// CRM's [SingleSelectSearchableDropdown] pattern but adapted for mobo style:
+/// Uses [DropdownSearch] for an inline popup with search:
 /// - Label + optional red [isRequired] star
 /// - Grey fill, no border when unfocused, red border when open/focused
 /// - Popup: search box + items; the selected item is highlighted in the brand
@@ -18,15 +17,22 @@ import 'package:mobo_project/core/shared/widgets/forms/mobo_dropdown_option_tile
 class MoboSearchDropdownField<T> extends StatelessWidget {
   final String label;
   final bool isRequired;
+  /// Currently selected item, or null.
   final T? selectedItem;
+  /// All selectable items.
   final List<T> items;
+  /// Converts an item to the text shown in the field and list.
   final String Function(T) displayText;
   final ValueChanged<T?> onChanged;
   final String hintText;
   final bool isDark;
+  /// Shows a spinner inside the field while items are being loaded.
   final bool isLoading;
+  /// Hint text of the popup search box.
   final String searchHint;
+  /// Whether the popup includes a search box.
   final bool showSearch;
+  /// Equality used to match [selectedItem] against [items]; defaults to ==.
   final bool Function(T, T)? compareFn;
 
   const MoboSearchDropdownField({

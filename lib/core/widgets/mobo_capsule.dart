@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 
+/// Selectable rounded 'capsule' chip (38px high) used for quick filters and tab-like choices.
+/// The selected state is inverted (black on light, white on dark); it shrinks its font and padding on screens narrower than 360dp.
 class MoboCapsule extends StatelessWidget {
+  /// Text shown in the chip.
   final String label;
+  /// Whether the chip is currently selected.
   final bool isSelected;
+  /// Called when the chip is tapped.
   final VoidCallback onTap;
 
   const MoboCapsule({

@@ -3,12 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
-import 'package:mobo_project/feature/project/screens/task_edit_screen.dart';
-import 'package:mobo_project/feature/project/provider/task_provider.dart';
-import 'package:mobo_project/feature/project/provider/project_provider.dart';
-import 'package:mobo_project/base_app/core/theme/theme_provider.dart';
-import 'package:mobo_project/feature/project/model/task_model.dart';
-import 'package:mobo_project/feature/project/model/project_model.dart';
+import 'package:mobo_project/features/project/screens/task_edit_screen.dart';
+import 'package:mobo_project/features/project/provider/task_provider.dart';
+import 'package:mobo_project/features/project/provider/project_provider.dart';
+import 'package:mobo_project/core/theme/theme_provider.dart';
+import 'package:mobo_project/features/project/model/task_model.dart';
+import 'package:mobo_project/features/project/model/project_model.dart';
 
 @GenerateNiceMocks([
   MockSpec<TaskProvider>(),
@@ -64,7 +64,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('New Task'), findsOneWidget);
-    expect(find.text('Task Title'), findsOneWidget);
+    // Required field: the label carries the red " *" marker.
+    expect(find.text('Task Title *'), findsOneWidget);
   });
 
   testWidgets('TaskEditScreen shows "Edit Task" title when editing', (WidgetTester tester) async {

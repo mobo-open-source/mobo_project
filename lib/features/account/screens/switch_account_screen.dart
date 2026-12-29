@@ -18,9 +18,12 @@ import 'package:mobo_project/core/services/odoo_session_manager.dart';
 import 'package:mobo_project/core/services/session_service.dart';
 import 'package:mobo_project/core/utils/provider_utils.dart';
 import 'package:mobo_project/features/login/pages/two_factor_authentication.dart';
+import 'package:mobo_project/features/login/services/odoo_server_database.dart';
 import 'package:mobo_project/features/login/providers/login_provider.dart';
 import 'package:mobo_project/core/shared/widgets/snackbars/custom_snackbar.dart';
 
+/// Two-step "add account" flow (server URL and database, then credentials) used from the profile area.
+/// Authenticates against Odoo (with a two-factor fallback), stores the new account, switches to it and restarts the app shell.
 class SwitchAccountScreen extends StatefulWidget {
   const SwitchAccountScreen({super.key});
 
@@ -28,6 +31,7 @@ class SwitchAccountScreen extends StatefulWidget {
   State<SwitchAccountScreen> createState() => _SwitchAccountScreenState();
 }
 
+/// State for [SwitchAccountScreen]; handles step transitions, URL history suggestions and the add-account authentication.
 class _SwitchAccountScreenState extends State<SwitchAccountScreen>
     with TickerProviderStateMixin {
   bool _isPasswordVisible = false;
@@ -163,7 +167,8 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
         await HapticsService.light();
         return;
       }
-      if (provider.database == null || provider.database!.isEmpty) {
+      if (!provider.serverPicksDatabase &&
+          (provider.database == null || provider.database!.isEmpty)) {
         setState(() => _formError = 'Please select a database');
         await HapticsService.light();
         return;
@@ -178,7 +183,8 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
       }
 
       final serverUrl = provider.getFullUrl();
-      final database = provider.database!;
+      // Learnt while signing in when the server picks its own database.
+      var database = provider.serverPicksDatabase ? '' : provider.database!;
       final username = provider.emailController.text.trim();
       final password = provider.passwordController.text;
 
@@ -190,11 +196,26 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
       AppSessionData? newSession;
       try {
         try {
+          // A server that hides its database list names the database it
+          // picks only to a signed-in user, so the account signs in through
+          // Odoo's login form and that session is kept as the sign-in. Its
+          // two-factor prompt is handled below like any other.
+          String? sessionId;
+          if (provider.serverPicksDatabase) {
+            final signIn = await provider.signInOnServerDatabase(
+              serverUrl: serverUrl,
+              login: username,
+              password: password,
+            );
+            database = signIn.database;
+            sessionId = signIn.sessionId;
+          }
           newSession = await OdooSessionManager.authenticate(
             serverUrl: serverUrl,
             database: database,
             username: username,
             password: password,
+            sessionId: sessionId,
           );
         } catch (e) {
           final msg = e.toString().toLowerCase();
@@ -247,7 +268,7 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
         await _saveUrlHistory(
           protocol: provider.selectedProtocol,
           url: provider.urlController.text.trim(),
-          database: database,
+          database: database.isNotEmpty ? database : newSession.database,
           username: username,
         );
 
@@ -265,7 +286,11 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
         CustomSnackbar.showSuccess(context, 'Account added successfully');
       } catch (e) {
         if (mounted) {
-          setState(() => _formError = _formatLoginError(e));
+          setState(
+            () => _formError = e is ServerDatabaseSignInException
+                ? e.message
+                : _formatLoginError(e),
+          );
         }
         await HapticsService.error();
       } finally {
@@ -403,8 +428,10 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
                                 children: [
                                   if (provider.currentStep == 0) ...[
                                     _buildUrlInput(provider),
-                                    const SizedBox(height: 20),
-                                    _buildDatabaseDropdown(provider),
+                                    if (!provider.databaseSettled) ...[
+                                      const SizedBox(height: 20),
+                                      _buildDatabaseDropdown(provider),
+                                    ],
                                   ] else ...[
                                     _buildInputField(
                                       controller: provider.emailController,
@@ -460,7 +487,10 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
     final isStepZero = provider.currentStep == 0;
     final loading = isStepZero ? provider.isLoadingDatabases : _isAddingAccount;
     final disabled = isStepZero
-        ? (provider.dropdownItems.isEmpty || provider.database == null)
+        ? (!provider.urlCheck ||
+              (!provider.databaseSettled &&
+                  (provider.dropdownItems.isEmpty ||
+                      provider.database == null)))
         : false;
 
     return SizedBox(
@@ -567,6 +597,13 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
     );
   }
 
+  /// Drops the previous server's result, running lookup and error at once.
+  void _onAddressEdited(LoginProvider provider) {
+    _urlDebounce?.cancel();
+    if (_formError != null) setState(() => _formError = null);
+    provider.clearSettledDatabase();
+  }
+
   Widget _buildUrlInput(LoginProvider provider) {
     return RawAutocomplete<String>(
       textEditingController: provider.urlController,
@@ -582,6 +619,7 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
       },
       onSelected: (String selection) {
         provider.setUrlFromFullUrl(selection);
+        _onAddressEdited(provider);
         final entry = _urlHistory[selection];
         if (entry != null && (entry['db']?.isNotEmpty ?? false)) {
           provider.setDatabase(entry['db']);
@@ -599,7 +637,7 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
             fontWeight: FontWeight.w500,
           ),
           onChanged: (val) {
-            _urlDebounce?.cancel();
+            _onAddressEdited(provider);
             final trimmed = val.trim();
             if (trimmed.isEmpty) return;
             _urlDebounce = Timer(const Duration(milliseconds: 700), () {
@@ -649,6 +687,7 @@ class _SwitchAccountScreenState extends State<SwitchAccountScreen>
                         : (value) {
                             if (value != null) {
                               provider.setProtocol(value);
+                              _onAddressEdited(provider);
                               if (provider.isValidUrl(
                                   provider.urlController.text)) {
                                 provider.fetchDatabaseList();

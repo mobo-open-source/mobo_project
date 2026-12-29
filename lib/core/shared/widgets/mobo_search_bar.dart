@@ -2,12 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+/// Rounded search field with an optional trailing filter button. Shows a clear icon while
+/// the text is non-empty; clearing also reports an empty string through [onChanged].
 class MoboSearchBar extends StatefulWidget {
+  /// Controller holding the search text; the bar rebuilds whenever it changes.
   final TextEditingController controller;
   final String hintText;
+  /// Called when the filter button is tapped. The filter button is only shown when this is non-null.
   final VoidCallback? onFilterTap;
   final ValueChanged<String>? onChanged;
+  /// When true the text field is not editable and the filter button is disabled.
   final bool readOnly;
+  /// Whether a filter is currently applied. Accepted for callers but not read by the widget at present.
   final bool hasActiveFilter;
 
   const MoboSearchBar({
@@ -171,7 +177,7 @@ class _MoboSearchBarState extends State<MoboSearchBar> {
           borderRadius: BorderRadius.circular(_radius),
           onTap: widget.readOnly ? null : widget.onFilterTap,
           child: Center(
-            // Same funnel as the billing app's search bar.
+            // Filter funnel icon.
             child: Icon(Icons.filter_alt_outlined, size: 22, color: iconColor),
           ),
         ),

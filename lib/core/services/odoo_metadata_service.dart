@@ -5,6 +5,11 @@ class OdooMetadataService {
   static final Map<String, bool> _modelCache = {};
 
   /// Returns true if the given model exists in the current DB and is accessible.
+  ///
+  /// Counts matching `ir.model` records; if that call fails (for example the
+  /// user cannot read `ir.model`), it falls back to `fields_get` on the model
+  /// itself. Results are cached per model for the lifetime of the app or until
+  /// [reset] is called, so a failed lookup is also remembered as `false`.
   static Future<bool> hasModel(String model) async {
     if (_modelCache.containsKey(model)) return _modelCache[model] ?? false;
     try {
@@ -46,6 +51,7 @@ class OdooMetadataService {
     }
   }
 
+  /// Clears the cached model lookups (call on logout or account switch).
   static void reset() {
     _modelCache.clear();
   }

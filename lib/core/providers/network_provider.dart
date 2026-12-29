@@ -12,8 +12,11 @@ class NetworkProvider with ChangeNotifier {
   StreamSubscription<bool>? _internetSub;
   StreamSubscription<bool>? _serverSub;
 
+  /// Whether the device has internet access.
   bool get isOnline => _isOnline;
+  /// Whether the Odoo server could be reached on the last check.
   bool get isServerReachable => _isServerReachable;
+  /// True when both [isOnline] and [isServerReachable] are true.
   bool get isFullyConnected => _isOnline && _isServerReachable;
 
   NetworkProvider() {

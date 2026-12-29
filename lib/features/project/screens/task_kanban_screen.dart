@@ -17,8 +17,12 @@ import '../widgets/task_list_tile.dart';
 import 'project_task_detail_screen.dart';
 import 'task_edit_screen.dart';
 
+/// Screen showing the tasks of one project as a stage-based kanban board, with a
+/// list view toggle and stage rename and delete actions.
 class TaskKanbanScreen extends StatefulWidget {
+  /// Id of the project whose tasks are shown.
   final int projectId;
+  /// Project name shown in the app bar.
   final String projectName;
 
   const TaskKanbanScreen({super.key, required this.projectId, required this.projectName});

@@ -12,7 +12,13 @@ import '../core/services/odoo_session_manager.dart';
 import '../core/services/biometric_context_service.dart';
 import '../core/routing/page_transition.dart';
 
+/// Decides which screen to show after launch: the app-lock screen (when biometrics
+/// are enabled), the main navigation for a valid session, the intro or server
+/// setup for logged-out users. It also checks that the `project` and
+/// `hr_timesheet` modules are installed, falling back to a previously stored
+/// account or logging out if not.
 class AppEntry extends StatefulWidget {
+  /// When true, the biometric lock is skipped (used after it has just been passed).
   final bool skipBiometric;
 
   const AppEntry({super.key, this.skipBiometric = false});
@@ -49,7 +55,11 @@ class _AppEntryState extends State<AppEntry> {
     bool modulesInstalled = true;
 
     if (isLoggedIn && sessionValid) {
-      moduleStatus = await ModuleValidationService.instance.validateRequiredModules(forceRefresh: true);
+      // Only Odoo saying so makes a module missing. A server that fails or
+      // hangs leaves this empty, and the app opens as usual.
+      moduleStatus = await ModuleValidationService.instance
+          .validateRequiredModules(forceRefresh: true)
+          .timeout(const Duration(seconds: 15), onTimeout: () => {});
       // Required modules are "project" and "hr_timesheet"
       modulesInstalled = (moduleStatus['project'] ?? true) &&
                          (moduleStatus['hr_timesheet'] ?? true);
@@ -201,8 +211,9 @@ class _AppEntryState extends State<AppEntry> {
                 }
               });
             } else {
-              // No prior account to restore — full logout is unavoidable.
-              await OdooSessionManager.logout();
+              // No prior account to restore — logout is unavoidable. The other
+              // accounts stay: their server may only be down.
+              await OdooSessionManager.logout(keepOtherAccounts: true);
               if (!mounted) return;
               Navigator.pushAndRemoveUntil(
                 context,

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:mobo_project/core/utils/color_constants.dart';
 
+/// Centered error placeholder with a Lottie animation, title, subtitle and an optional Retry button.
 class AppErrorState extends StatelessWidget {
   final String title;
   final String subtitle;
+  /// Called when Retry is tapped. The button is hidden when null.
   final VoidCallback? onRetry;
 
   const AppErrorState({

@@ -10,7 +10,9 @@ import '../model/project_model.dart';
 import '../model/milestone_model.dart';
 import '../provider/project_provider.dart';
 
+/// Screen listing the milestones of [project], where each one can be toggled as reached.
 class ProjectMilestoneScreen extends StatefulWidget {
+  /// Project whose milestones are shown.
   final ProjectModel project;
 
   const ProjectMilestoneScreen({super.key, required this.project});

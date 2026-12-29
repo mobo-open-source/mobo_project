@@ -5,12 +5,19 @@ import 'package:mobo_project/core/utils/color_constants.dart';
 
 /// Represents a single filter option (checkbox, chip, dropdown, range, etc.)
 class FilterOption {
+  /// Option label. Also used to derive the key (lower-cased, spaces replaced by underscores) in the map passed to onApply.
   final String title;
+  /// Optional secondary text shown under the title.
   final String? subtitle;
+  /// Whether the option is switched on.
   bool value;
+  /// Kind of option (defaults to 'checkbox'). Copied with the option but not read by the sheet itself.
   final String? type;
+  /// Choices for list-style options. Copied with the option but not read by the sheet itself.
   final List<Map<String, dynamic>>? options;
+  /// Range metadata for range-style options. Copied with the option but not read by the sheet itself.
   final Map<String, dynamic>? rangeData;
+  /// Extra value chosen for the option, for example a date or a unit such as 'day'.
   dynamic selectedValue;
 
   FilterOption({
@@ -26,8 +33,11 @@ class FilterOption {
 
 /// Logical grouping of related filter options (e.g. "Status", "Date", "Salesperson")
 class FilterGroup {
+  /// Group heading, also used as a key prefix in the applied map.
   final String title;
+  /// Options belonging to this group.
   final List<FilterOption> options;
+  /// Whether the group is expanded in the sheet.
   bool isExpanded;
 
   FilterGroup({
@@ -39,10 +49,16 @@ class FilterGroup {
 
 /// Advanced filter bottom sheet with tabs: Filters + Group By
 class PremiumFilterBottomSheet extends StatefulWidget {
+  /// Groups shown on the Filters tab.
   final List<FilterGroup> filterGroups;
+  /// Groups shown on the Group By tab.
   final List<FilterGroup> groupByOptions;
+  /// Called with the chosen values when the user applies. Keys are `<group>_<option>` (lower-case, underscores) mapped to the
+  /// option's on/off value, plus `<group>_<option>_value` for options with a [FilterOption.selectedValue].
   final Function(Map<String, dynamic>) onApply;
+  /// Heading shown at the top of the sheet.
   final String title;
+  /// Accent colour used for the sheet's selected states and highlights.
   final Color primaryColor;
 
   const PremiumFilterBottomSheet({
@@ -55,6 +71,7 @@ class PremiumFilterBottomSheet extends StatefulWidget {
   });
 
   /// Convenience method to show the bottom sheet
+  /// Shows the sheet as a modal bottom sheet.
   static void show({
     required BuildContext context,
     required List<FilterGroup> filterGroups,
@@ -86,7 +103,9 @@ class PremiumFilterBottomSheet extends StatefulWidget {
 
 class _PremiumFilterBottomSheetState extends State<PremiumFilterBottomSheet>
     with TickerProviderStateMixin {
+  /// Working copy of [filterGroups]; edits are only reported on apply.
   late List<FilterGroup> _tempFilterGroups;
+  /// Working copy of [groupByOptions].
   late List<FilterGroup> _tempGroupByOptions;
   late TabController _tabController;
 
@@ -181,41 +200,43 @@ class _PremiumFilterBottomSheetState extends State<PremiumFilterBottomSheet>
           top: Radius.circular(16),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.only(top: 12, bottom: 8),
-            child: Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.grey[700] : Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
+      // Transparent Material so the tiles' ink splashes paint above the sheet
+      // colour instead of on the Material underneath it.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.only(top: 12, bottom: 8),
+              child: Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.grey[700] : Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
             ),
-          ),
-          _buildHeader(isDark),
-          _buildTabBar(isDark),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildFiltersTab(isDark),
-                _buildGroupByTab(isDark),
-              ],
+            _buildHeader(isDark),
+            _buildTabBar(isDark),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [_buildFiltersTab(isDark), _buildGroupByTab(isDark)],
+              ),
             ),
-          ),
-          _buildBottomActions(isDark),
-        ],
+            _buildBottomActions(isDark),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildHeader(bool isDark) {
-    // Spaced as the event app's filter sheet: the title row sits straight
+    // Spacing: the title row sits straight
     // under the drag handle (no extra vertical padding — the close button is
     // already 48dp tall), 8dp above the tab bar, and starts on the same 16dp
     // line as the tab bar below it.

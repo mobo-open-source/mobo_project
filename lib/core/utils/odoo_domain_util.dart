@@ -11,6 +11,10 @@ import 'dart:convert';
 class OdooDomainUtil {
   OdooDomainUtil._();
 
+  /// Parses [source] into a domain list. A `List` is returned as-is, an empty
+  /// string yields an empty domain, and a Python-literal string is converted.
+  /// Returns null when [source] is of another type or can't be evaluated
+  /// client-side.
   static List<dynamic>? parse(dynamic source) {
     if (source is List) return source;
     if (source is! String) return null;

@@ -10,10 +10,15 @@ import 'package:mobo_project/core/utils/color_constants.dart';
 
 
 
+/// Card for a task in the task kanban board, showing its name, priority,
+/// project, tags and assignee, plus a timer button driven by the timesheet provider.
 class TaskKanbanTile extends StatelessWidget {
   final TaskModel task;
+  /// Called when the card is tapped.
   final VoidCallback? onTap;
+  /// Called when "Delete" is chosen from the action menu (shown only when [isAdmin] is true).
   final VoidCallback? onDelete;
+  /// Whether to show the action menu with the delete option.
   final bool isAdmin;
 
   const TaskKanbanTile({
